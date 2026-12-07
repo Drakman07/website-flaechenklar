@@ -443,6 +443,36 @@
   .streifen h3 { margin-top: var(--sc-4); font: 700 var(--sc-t-base)/1.25 var(--sc-font-display); letter-spacing: -0.01em; }
   .streifen h3::before { content: counter(f, decimal-leading-zero); counter-increment: f; display: block; color: var(--teal-hell); font: 600 var(--sc-t-xs)/1 var(--sc-font-text); letter-spacing: 0.08em; margin-bottom: var(--sc-2); }
   .streifen p { margin-top: var(--sc-2); color: var(--sc-ink-soft); font-size: var(--sc-t-sm); line-height: 1.5; max-width: 42ch; }
+  /* KI-Ankündigung (07.12.2026, Alexander: „viel größer ankündigen“): eigener heller Abschnitt zwischen Bühne und Fakten,
+     Planbild aus /ki (lab/startseite-bild.mjs). Hell auf Papier, damit er sich vom blauen Faktenteil abhebt. */
+  .ki-neu { background: var(--papier); color: var(--navy); --sc-ink: var(--navy); --sc-ink-soft: #46597A;
+    padding: clamp(4rem, 12vh, 8rem) var(--sc-gutter); }
+  .ki-neu__innen { max-width: 112rem; margin: 0 auto; display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+    gap: clamp(2rem, 5vw, 6rem); align-items: center; }
+  .ki-neu__marke { display: inline-flex; align-items: center; gap: 0.6em; padding: 0.45rem 0.85rem; border-radius: 999px;
+    background: var(--navy); color: var(--teal-hell); font-size: var(--sc-t-xs); font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; }
+  .ki-neu__marke::before { content: ""; width: 0.5rem; height: 0.5rem; border-radius: 50%; background: var(--teal-hell); }
+  .ki-neu h2 { margin-top: var(--sc-5); font-size: clamp(2.6rem, 5.6vw, 5.5rem); }
+  .ki-neu h2 span { color: var(--teal); }
+  .ki-neu__lede { margin-top: var(--sc-5); font-size: var(--sc-t-lg); line-height: 1.45; max-width: 40ch; }
+  .ki-neu__punkte { list-style: none; padding: 0; margin-top: var(--sc-6); display: grid; gap: var(--sc-3); max-width: 46ch; }
+  .ki-neu__punkte li { display: grid; grid-template-columns: 1.4rem 1fr; line-height: 1.45; color: var(--sc-ink-soft); }
+  .ki-neu__punkte li::before { content: ""; width: 0.7rem; height: 2px; background: var(--teal); margin-top: 0.7em; }
+  .ki-neu__punkte b { color: var(--navy); font-weight: 600; }
+  .ki-neu__modul { margin-top: var(--sc-6); padding-top: var(--sc-4); border-top: 1px solid #CBD5E1; font-size: var(--sc-t-sm); line-height: 1.5; max-width: 46ch; color: var(--sc-ink-soft); }
+  .ki-neu__wege { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sc-3) var(--sc-6); margin-top: var(--sc-6); }
+  .ki-neu__wege .knopf { margin-top: 0; background: var(--navy); color: #FFFFFF; }
+  .ki-neu__wege .knopf:hover { background: var(--teal); color: var(--navy); }
+  .ki-neu__wege a:not(.knopf) { color: var(--navy); font-weight: 600; text-underline-offset: 0.3em; }
+  .ki-neu__bild { margin: 0; }
+  .ki-neu__bild img { display: block; width: 100%; height: auto; background: #FFFFFF; border-radius: 14px;
+    box-shadow: 0 24px 60px rgb(15 45 90 / 0.22), 0 2px 6px rgb(15 45 90 / 0.12); }
+  .ki-neu__bild figcaption { margin-top: var(--sc-3); font-size: var(--sc-t-xs); color: var(--sc-ink-soft); }
+  /* Hinweis im ersten Bildschirm über der Hero-Überschrift (in der Kopfzeile stieß er an Wortmarke und „Demo anfragen“); springt zum Abschnitt. */
+  .kopf-neu { display: inline-flex; align-items: center; gap: 0.5em; padding: 0.4rem 0.8rem; margin-bottom: var(--sc-5); border-radius: 999px;
+    border: 1px solid var(--teal-hell); color: #FFFFFF; font-size: var(--sc-t-xs); font-weight: 600; text-decoration: none; white-space: nowrap; }
+  .kopf-neu b { color: var(--teal-hell); font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; }
+  .kopf-neu:hover { background: color-mix(in oklab, var(--teal) 25%, transparent); }
 
   /* Runde 8 (04.11.): Praxis. Ein großes Zitat, daneben die übrigen als Randspalte (Stichwort | Zitat), ab 1600 px
      nebeneinander, darunter untereinander (bei 1440 wäre die Randspalte zu schmal). Wortlaut unverändert. */
@@ -744,6 +774,11 @@
     .streifen__pfeile { display: none; }
     .streifen { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--sc-6); overflow: visible; scroll-snap-type: none; padding-bottom: 0; }
     .streifen > li { flex: none; }
+    .ki-neu__innen { grid-template-columns: minmax(0, 1fr); }
+    .ki-neu__bild { order: -1; }
+    .ki-neu__wege .knopf { width: 100%; justify-content: center; }
+    .ki-neu__wege a:not(.knopf) { display: inline-flex; align-items: center; min-height: 44px; }
+    .kopf-neu { min-height: 44px; margin-bottom: var(--sc-3); }
     /* Tap-Ziele mindestens 44 px. Beim Link in der Vertrauenszeile gleicht ein negativer Rand das Polster aus,
        damit die Zeile nicht auseinanderklafft; das Polster bleibt Trefferfläche. */
     .fuss nav { flex-wrap: wrap; column-gap: var(--sc-5); row-gap: 0; }
@@ -756,6 +791,13 @@
      rund 660. Statt abzuschneiden fällt stufenweise weg, was weiter unten ohnehin noch einmal steht:
      erst die Rückblick-Leiste, dann „So starten Sie“, dann wird die Überschrift kleiner, dann die Sprungmarken, zuletzt
      das Zitat. Preise und der Knopf bleiben immer. Grenzen gemessen bei 360 bis 430 px Breite. */
+  /* Hero auf Handys (07.12.2026): der Text lief bis 915 px Höhe in die Kopfzeile unten (Wortmarke, „Demo anfragen“), schon vor
+     dem KI-Hinweis. Stufenweise weg bzw. kleiner, gemessen mit lab/hero-ueberlapp.mjs (flaechenklar-ki): erst die Zeile, die der
+     Hinweis ersetzt, dann die drei Schritte (stehen in der Bühne gleich danach noch einmal), dann kleinere Schrift. */
+  @media (max-width: 860px) and (max-height: 930px) { .kopf-neu + .marke { display: none; } }
+  @media (max-width: 860px) and (max-height: 860px) { .runde-r .schritte { display: none; } }
+  @media (max-width: 860px) and (max-height: 760px) { .runde-r h1.anzeige { font-size: var(--sc-t-xl); } .runde-r .lede { font-size: var(--sc-t-sm); } }
+  @media (max-width: 860px) and (max-height: 600px) { .kopf-neu { margin-bottom: var(--sc-2); } .runde-r .lede { margin-top: var(--sc-2); } }
   @media (max-width: 860px) and (max-height: 870px) { .rueckblick { display: none; } }
   @media (max-width: 860px) and (max-height: 766px) { .wege__titel, .wege { display: none; } }
   @media (max-width: 860px) and (max-height: 690px) { .finale h2 { font-size: var(--sc-t-xl); } }
@@ -824,6 +866,7 @@
 
         <div class="morgen__inhalt">
           <div class="runde-r" data-sc-cue="0 0.08 0 0.2">
+            <a class="kopf-neu" href="#ki"><b>Neu</b><span>2027: KI-Konturvorschlag</span><span aria-hidden="true">↓</span></a>
             <span class="marke marke--teal">Vom Praktiker für Praktiker</span>
             <h1 class="anzeige">Das Lineal für den digitalen Bauantrag.</h1>
             <p class="lede">Plan-PDF öffnen, Ecken abklicken: Fläche, Aufmaßprotokoll und auf Wunsch der Bescheid-Entwurf stehen. Gemessen wird auf Ihrem Rechner, ohne Installation, ohne Admin-Rechte.</p>
@@ -1126,6 +1169,32 @@
         <span class="teiler__schild teiler__schild--morgen">Mit FlächenKlar</span>
         <span class="teiler__skala"><i data-ab="0.08"></i><i data-ab="0.184"></i><i data-ab="0.288"></i><i data-ab="0.392"></i><i data-ab="0.496"></i><i data-ab="0.60"></i></span>
       </div>
+    </div>
+  </section>
+
+  <!-- ===================== KI-ANKÜNDIGUNG (07.12.2026) ===================== -->
+  <!-- Aussagen wie /ki (seite/ki.html): kein Preis, kein Monat, kein KI-Anbieter, keine Messwerte. -->
+  <section class="ki-neu" id="ki" aria-labelledby="ki-titel">
+    <div class="ki-neu__innen">
+      <div>
+        <span class="ki-neu__marke">Angekündigt · in Vorbereitung für 2027</span>
+        <h2 class="anzeige" id="ki-titel">Die KI zeichnet vor. <span>Sie prüfen.</span></h2>
+        <p class="ki-neu__lede">Statt jede Ecke von Hand zu setzen, ziehen Sie einen Ausschnitt um den Grundriss. Die KI schlägt die Außenkontur vor und liest zu jeder Kante das Plan-Maß mit.</p>
+        <ul class="ki-neu__punkte">
+          <li><span><b>Die Fläche rechnet FlächenKlar</b> aus Ihrem Maßstab, wie bei jeder Fläche von Hand.</span></li>
+          <li><span><b>Garagen und Carports kommen getrennt.</b> Ob sie zählen, entscheiden das einzelne Gebäude und Ihre Satzung.</span></li>
+          <li><span><b>Es zählt nur, was Sie übernehmen.</b> Gesendet wird nur der Ausschnitt, nicht das ganze Blatt.</span></li>
+        </ul>
+        <p class="ki-neu__modul">Der KI-Konturvorschlag kommt als Zusatzmodul zu FlächenKlar, freigeschaltet je Gemeinde. Wer heute mit FlächenKlar misst, schaltet ihn später dazu.</p>
+        <div class="ki-neu__wege">
+          <a class="knopf" href="ki.html">Ablauf ansehen</a>
+          <a href="ki.html#vormerken">Vormerken lassen</a>
+        </div>
+      </div>
+      <figure class="ki-neu__bild">
+        <img src="assets/ki/vorschlag.webp" width="1444" height="1104" loading="lazy" decoding="async" alt="Erdgeschoss-Grundriss eines Beispielplans: Die Außenkontur des Hauses ist grün gestrichelt mit Eckpunkten vorgeschlagen, drei Carports violett gestrichelt als getrennte Vorschläge">
+        <figcaption>Beispielplan, Ablauf nachgestellt.</figcaption>
+      </figure>
     </div>
   </section>
 
