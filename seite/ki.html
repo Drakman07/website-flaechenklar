@@ -1,0 +1,987 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>FlächenKlar · KI-Konturvorschlag, in Vorbereitung für 2027</title>
+<meta name="description" content="Statt jede Ecke von Hand zu setzen, prüfen Sie einen Vorschlag der KI. Es zählt erst, was Sie übernehmen. In Vorbereitung für 2027.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='6' fill='%230F2D5A'/><path d='M8 8h16v10h-7v6H8z' fill='none' stroke='%231EA596' stroke-width='2.4'/></svg>">
+<link rel="preload" href="fonts/archivo-latin-800-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="scrollcraft.css">
+<style>
+  @font-face { font-family: "Archivo"; font-weight: 500; font-display: swap; src: url("fonts/archivo-latin-500-normal.woff2") format("woff2"); }
+  @font-face { font-family: "Archivo"; font-weight: 700; font-display: swap; src: url("fonts/archivo-latin-700-normal.woff2") format("woff2"); }
+  @font-face { font-family: "Archivo"; font-weight: 800; font-display: swap; src: url("fonts/archivo-latin-800-normal.woff2") format("woff2"); }
+  @font-face { font-family: "Geist"; font-weight: 400; font-display: swap; src: url("fonts/geist-sans-latin-400-normal.woff2") format("woff2"); }
+  @font-face { font-family: "Geist"; font-weight: 600; font-display: swap; src: url("fonts/geist-sans-latin-600-normal.woff2") format("woff2"); }
+  @font-face { font-family: "Geist"; font-weight: 700; font-display: swap; src: url("fonts/geist-sans-latin-700-normal.woff2") format("woff2"); }
+
+  :root {
+    --sc-canvas:     #EDF1F6;
+    --sc-surface:    #FFFFFF;
+    --sc-ink:        #0F2D5A;
+    --sc-ink-soft:   #485D80;
+    --sc-accent:     #1EA596;
+    --sc-accent-ink: #071C3A;
+    --sc-font-display: "Archivo", "Helvetica Neue", system-ui, sans-serif;
+    --sc-font-text:    "Geist", "Helvetica Neue", system-ui, sans-serif;
+    --sc-font-mono:    "Geist Mono", ui-monospace, "Cascadia Mono", Consolas, monospace;
+    --sc-shadow-color: 216 60% 20%;
+
+    --fk-teal-text: #0C7468;   /* Teal, eine Stufe dunkler: Text auf Weiß */
+    --fk-teal-tint: #E3F4F1;
+    --fk-line:      #D5DCE7;
+    --fk-violett:       #534AB7;   /* Zusatzvorschläge, wie im Programm (tool/css/style.css): Marke und Kartenrand */
+    --fk-violett-linie: #7F77DD;   /* Zusatzvorschläge, wie im Programm: gestrichelte Linie auf dem Plan */
+    --bar-h:  52px;
+    --stat-h: 38px;
+  }
+  html { scroll-padding-top: var(--bar-h); }
+  body { padding-bottom: 0; }
+  h1, h2, h3, p, ol, ul, dl, dd, figure, table { margin: 0; }
+  ol, ul { padding: 0; list-style: none; }
+  .mono { font-family: var(--sc-font-mono); font-variant-numeric: tabular-nums; letter-spacing: 0; }
+  .nur-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+  /* ---------------------------------------------------------- Knöpfe -- */
+  .kn {
+    display: inline-flex; align-items: center; justify-content: center;
+    min-height: 2.5rem; padding: 0 1rem;
+    border: 1px solid var(--fk-line); border-radius: 8px;
+    background: var(--sc-surface); color: var(--sc-ink);
+    font-weight: 600; font-size: 0.9375rem; line-height: 1; white-space: nowrap;
+    text-decoration: none; cursor: pointer;
+    transition: background-color 140ms var(--sc-ease-out), border-color 140ms var(--sc-ease-out), transform 120ms var(--sc-ease-out);
+  }
+  .kn:active { transform: translateY(1px); }
+  .kn--navy { background: var(--sc-ink); border-color: var(--sc-ink); color: #fff; }
+  .kn--teal { background: #0E8073; border-color: #0E8073; color: #fff; }
+  .kn--hell { background: var(--sc-accent); border-color: var(--sc-accent); color: var(--sc-accent-ink); }
+  .kn--klein { min-height: 2.125rem; padding: 0 0.75rem; font-size: 0.875rem; }
+  .kn[disabled] { opacity: 0.5; cursor: default; }
+  @media (hover: hover) and (pointer: fine) {
+    .kn:hover { border-color: var(--sc-ink); }
+    .kn--navy:hover { background: #17407C; }
+    .kn--teal:hover { background: #0B6A5F; border-color: #0B6A5F; }
+    .kn--hell:hover { background: #35B8A9; border-color: #35B8A9; }
+  }
+
+  /* ---------------------------------------- Programm-Rahmen (Navigation) -- */
+  .titel {
+    position: fixed; inset: 0 0 auto 0; z-index: var(--sc-z-chrome);
+    height: var(--bar-h);
+    display: flex; align-items: center; gap: 1rem;
+    padding-inline: clamp(0.75rem, 2vw, 1.5rem);
+    background: var(--sc-surface);
+    border-bottom: 1px solid var(--fk-line);
+  }
+  .titel__marke { display: inline-flex; align-items: center; gap: 0.55rem; text-decoration: none; }
+  .titel__marke img { width: 28px; height: 28px; }
+  .wm { font-family: var(--sc-font-display); font-weight: 800; font-size: 1.2rem; letter-spacing: -0.02em; color: var(--sc-ink); }
+  .wm b { font-weight: 800; color: var(--sc-accent); }
+  .titel__pfad { display: flex; gap: 0.5rem; font-size: 0.875rem; color: var(--sc-ink-soft); white-space: nowrap; overflow: hidden; }
+  .titel__pfad li + li::before { content: "/"; margin-right: 0.5rem; color: var(--fk-line); }
+  .titel__pfad li:last-child { color: var(--sc-ink); font-weight: 600; }
+  .titel__rechts { margin-left: auto; display: flex; align-items: center; gap: 0.75rem; }
+  .marke-stand {
+    padding: 0.3rem 0.65rem; border-radius: 999px;
+    background: var(--fk-teal-tint); color: var(--fk-teal-text);
+    font-size: 0.8125rem; font-weight: 600; white-space: nowrap;
+  }
+
+  .status {
+    position: fixed; inset: auto 0 0 0; z-index: var(--sc-z-chrome);
+    height: var(--stat-h);
+    display: flex; align-items: stretch; justify-content: space-between; gap: 1rem;
+    padding-inline: clamp(0.75rem, 2vw, 1.5rem);
+    background: var(--sc-ink); color: #fff;
+    border-top: 1px solid rgb(255 255 255 / 0.16);
+    font-size: 0.8125rem;
+  }
+  .status__wege { display: flex; align-items: stretch; gap: 0.25rem; }
+  .status__wege li { display: flex; }
+  .status__wege a {
+    display: flex; align-items: center; padding: 0 0.7rem;
+    color: #C9D4E6; text-decoration: none;
+    box-shadow: inset 0 0 0 var(--sc-accent);
+    transition: color 140ms var(--sc-ease-out), box-shadow 140ms var(--sc-ease-out);
+  }
+  .status__wege a[aria-current="true"] { color: #fff; font-weight: 600; box-shadow: inset 0 3px 0 var(--sc-accent); }
+  @media (hover: hover) and (pointer: fine) { .status__wege a:hover { color: #fff; } }
+  .status__wert { display: flex; align-items: center; gap: 0.6rem; white-space: nowrap; color: #C9D4E6; }
+  .status__wert output { color: #fff; font-weight: 600; }
+
+  /* ------------------------------------------------ Akt 1: Oberfläche -- */
+  .ws {
+    padding: calc(var(--bar-h) + 0.9rem) clamp(0.75rem, 2vw, 1.5rem) calc(var(--stat-h) + 0.9rem);
+    display: grid; grid-template-columns: minmax(0, 1fr) 21.5rem; gap: 1rem;
+    background: var(--sc-canvas);
+  }
+  .plan { position: relative; min-height: 0; min-width: 0; }
+  .plan__svg { width: 100%; height: 100%; max-width: none; overflow: hidden; }
+  .plan__svg text { font-family: var(--sc-font-mono); }
+
+  #aussen  { fill: var(--sc-canvas); opacity: 0; }
+  #rahmen  { fill: none; stroke: var(--sc-ink); stroke-dasharray: 1; stroke-dashoffset: 1; }
+  #rahmenText { fill: var(--sc-ink); stroke: var(--sc-canvas); paint-order: stroke; font-family: var(--sc-font-text); font-weight: 600; opacity: 0; }
+  #flaeche { fill: var(--sc-accent); opacity: 0; }
+  #kontur  { fill: none; stroke: #0A7F72; stroke-linejoin: round; }
+  #stift   { fill: var(--sc-accent); stroke: #fff; opacity: 0; }
+  .mass { fill: rgb(30 165 150 / 0.14); stroke: #0A7F72; opacity: 0; }
+  .mass[data-ab="1"] { fill: rgb(15 45 90 / 0.08); stroke: var(--sc-ink); }
+  .kante { fill: var(--sc-ink); stroke: #fff; paint-order: stroke; font-weight: 600; text-anchor: middle; dominant-baseline: central; opacity: 0; }
+  .ecke { opacity: 0; outline: none; }
+  .ecke__griff { fill: transparent; }
+  .ecke__punkt { fill: #fff; stroke: #0A7F72; }
+  .ecke[data-frei="1"] { cursor: grab; touch-action: none; }
+  .ecke[data-frei="1"]:active { cursor: grabbing; }
+  .ecke:focus-visible .ecke__punkt, .ecke[data-zug="1"] .ecke__punkt { fill: var(--sc-accent); stroke: var(--sc-ink); }
+  /* Zusatzvorschläge (Carports): violett gestrichelt; übernommen eine Fläche wie jede andere */
+  .zusatz { fill: none; stroke: var(--fk-violett-linie); stroke-linejoin: round; opacity: 0; }
+  .zusatz[data-auf="1"] { stroke: var(--fk-violett); }
+  .zusatz[data-da="1"] { fill: var(--sc-accent); fill-opacity: 0.3; stroke: #0A7F72; }
+
+  /* Hinweise stehen unter dem Plan: der Ausschnitt reicht bis an den unteren Blattrand und darf nicht verdeckt werden. */
+  .plan { display: grid; grid-template-rows: minmax(0, 1fr) auto; gap: 0.6rem; }
+  .hinweise { width: min(34rem, 100%); min-height: 3.1rem; display: grid; }
+  .hinweise li {
+    grid-area: 1 / 1; align-self: end;
+    padding: 0.65rem 0.9rem; border-radius: 8px;
+    background: var(--sc-ink); color: #fff;
+    font-size: 0.9375rem; line-height: 1.4;
+    opacity: 0; transition: opacity 200ms var(--sc-ease-out);
+  }
+  .hinweise li[data-an="1"] { opacity: 1; }
+  .hinweise b { font-weight: 600; color: #8FE0D5; }
+
+  /* Die Seitenleiste rollt wie im Programm, wenn Zusatz-Karten aufgeklappt sind. */
+  .seite { display: flex; flex-direction: column; gap: 0.6rem; min-height: 0; min-width: 0; overflow-y: auto; padding: 2px 4px 2px 2px; scrollbar-width: thin; }
+  .seite > * { flex-shrink: 0; }
+  .seite[data-rollt="1"] { -webkit-mask-image: linear-gradient(#000 calc(100% - 2.5rem), transparent); mask-image: linear-gradient(#000 calc(100% - 2.5rem), transparent); }
+  .seite__zeile, .ki, .ueb {
+    background: var(--sc-surface); border: 1px solid var(--fk-line); border-radius: 10px;
+  }
+  .seite__kopf { font-size: 0.75rem; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--sc-ink-soft); margin-top: 0.25rem; }
+  .seite__zeile { display: flex; align-items: center; justify-content: space-between; padding: 0.55rem 0.8rem; font-weight: 600; }
+  .massstab { padding: 0.15rem 0.5rem; border-radius: 6px; background: var(--fk-teal-tint); color: var(--fk-teal-text); font-size: 0.8125rem; font-weight: 600; }
+
+  .ki { padding: 0.85rem 0.9rem 0.9rem; border-left: 3px solid var(--sc-accent); box-shadow: var(--sc-e1); display: grid; gap: 0.6rem; }
+  .ki__kopf { display: flex; align-items: baseline; gap: 0.55rem; }
+  .ki__marke { align-self: center; padding: 0.12rem 0.36rem; border-radius: 5px; background: #0E8073; color: #fff; font-size: 0.75rem; font-weight: 700; letter-spacing: 0.02em; }
+  .ki__titel { font-weight: 600; }
+  .ki__wert { margin-left: auto; font-size: 1.2rem; font-weight: 700; flex-shrink: 0; }
+  .ki__text { font-size: 0.875rem; line-height: 1.45; color: var(--sc-ink-soft); }
+  .ki__bild { display: grid; grid-template-columns: 4.6rem 1fr; gap: 0.7rem; align-items: center; }
+  .ki__bild span {
+    aspect-ratio: 1055 / 979; border: 1px solid var(--fk-line); border-radius: 4px;
+    background: url("assets/ki/plan-eg-m.webp") 66.76% 49.75% / 105.68% auto no-repeat;
+  }
+  .ki__bild figcaption { font-size: 0.8125rem; line-height: 1.4; color: var(--sc-ink-soft); }
+  .ki__pruef { padding: 0.5rem 0.65rem; border-radius: 7px; background: #EEF2F8; font-size: 0.875rem; line-height: 1.4; }
+  .ki__pruef strong { display: block; font-weight: 600; }
+  .ki__kanten { display: grid; font-size: 0.8125rem; }
+  .ki__kanten li { display: grid; grid-template-columns: 2rem 1fr; padding: 0.14rem 0; white-space: nowrap; border-top: 1px solid #EDF0F5; opacity: 0; transition: opacity 180ms var(--sc-ease-out); }
+  .ki__kanten li[data-an="1"] { opacity: 1; }
+  .ki__kanten li b { font-weight: 600; }
+  .ki__kanten li[data-art="ok"] span { color: var(--fk-teal-text); }
+  .ki__kanten li[data-art="ab"] span { color: var(--sc-ink); font-weight: 600; }
+  .ki__kanten li[data-art="ohne"] span { color: var(--sc-ink-soft); }
+  .ki__taten { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+  .ki [hidden] { display: none; }
+
+  /* Zusatz-Karten (Programm: Handbuch 17, „Zusatzvorschläge“): zugeklappt nur der Kopf als Knopf */
+  .zus-kopf { margin-top: 0.25rem; font-size: 0.8125rem; font-weight: 600; color: var(--sc-ink); }
+  .zus { display: grid; gap: 0.45rem; }
+  .zus__karte {
+    background: var(--sc-surface); border: 1px solid var(--fk-line); border-left: 3px solid var(--fk-violett); border-radius: 10px;
+    box-shadow: var(--sc-e1); opacity: 0; transition: opacity 200ms var(--sc-ease-out);
+  }
+  .zus__karte[data-an="1"] { opacity: 1; }
+  .zus__knopf {
+    width: 100%; display: flex; align-items: baseline; gap: 0.55rem; padding: 0.6rem 0.8rem;
+    background: none; border: 0; border-radius: 9px; font: inherit; color: inherit; text-align: left; cursor: pointer;
+  }
+  .zus__knopf:focus-visible { outline: 2px solid var(--fk-violett); outline-offset: -2px; }
+  .zus__marke { align-self: center; background: var(--fk-violett); }
+  .zus__titel { font-weight: 600; }
+  .zus__wert { margin-left: auto; font-weight: 700; flex-shrink: 0; }
+  .zus__pfeil { color: var(--fk-violett); font-size: 1rem; line-height: 1; flex: none; }
+  .zus__rumpf { padding: 0 0.8rem 0.8rem; display: grid; gap: 0.55rem; font-size: 0.875rem; line-height: 1.4; }
+  .zus__rumpf[hidden] { display: none; }
+  .zus__ab { border-top: 1px solid #EDF0F5; padding-top: 0.5rem; }
+  .zus__lab { font-size: 0.8125rem; font-weight: 600; margin-bottom: 0.3rem; }
+  .zus__marken { display: flex; flex-wrap: wrap; gap: 0.3rem; }
+  .zus__marken span { padding: 0.1rem 0.55rem; border-radius: 999px; background: #EEF2F8; font-size: 0.8125rem; color: var(--sc-ink-soft); }
+  .zus__liste li { position: relative; padding-left: 0.8rem; color: var(--sc-ink-soft); }
+  .zus__liste li::before { content: ""; position: absolute; left: 0.1rem; top: 0.6em; width: 4px; height: 4px; border-radius: 50%; background: #A9B3C2; }
+  .zus__bitte { margin-top: 0.35rem; padding: 0.3rem 0.55rem; border-radius: 7px; background: #EEF2F8; font-weight: 600; }
+  .zus__masse { color: var(--sc-ink-soft); margin-bottom: 0.2rem; }
+  .zus .ki__kanten li { opacity: 1; }
+
+  .ueb-liste { display: grid; gap: 0.4rem; }
+  .ueb[hidden] { display: none; }
+  .ueb { display: flex; align-items: center; gap: 0.6rem; padding: 0.55rem 0.8rem; font-size: 0.875rem; color: var(--sc-ink-soft); }
+  .ueb[data-da="1"] { color: var(--sc-ink); font-weight: 600; }
+  .ueb i { width: 0.8rem; height: 0.8rem; border-radius: 3px; background: var(--sc-accent); display: none; }
+  .ueb[data-da="1"] i { display: block; }
+  .ueb output { margin-left: auto; }
+  .seite__notiz { margin-top: auto; font-size: 0.8125rem; line-height: 1.45; color: var(--sc-ink-soft); }
+
+  .schleier { position: absolute; inset: 0; background: rgb(237 241 246 / 0.6); pointer-events: none; }
+  .fenster {
+    position: absolute; z-index: 5;
+    left: clamp(0.75rem, 6vw, 5.5rem); top: 50%; translate: 0 -46%;
+    width: min(41rem, calc(100% - 1.5rem));
+    padding: clamp(1.4rem, 3vw, 2.5rem);
+    background: var(--sc-surface); border: 1px solid var(--fk-line); border-radius: 14px;
+    box-shadow: var(--sc-e3);
+  }
+  .fenster__stand { font-size: 0.875rem; font-weight: 600; color: var(--fk-teal-text); }
+  .fenster h1 {
+    margin-top: 0.6rem;
+    font-family: var(--sc-font-display); font-weight: 800;
+    font-size: clamp(2.05rem, 1.2rem + 3.1vw, 3.7rem);
+    line-height: 1; letter-spacing: -0.034em; text-wrap: balance;
+  }
+  .fenster h1 em { font-style: normal; color: var(--fk-teal-text); }
+  .fenster p.fenster__satz { margin-top: 1.1rem; max-width: 34rem; font-size: 1.0625rem; line-height: 1.5; color: var(--sc-ink-soft); }
+  .fenster__taten { margin-top: 1.5rem; display: flex; flex-wrap: wrap; gap: 0.6rem; }
+
+  /* ------------------------------------------------ Akt 2: Ausschnitt -- */
+  .tafel { background: var(--sc-surface); }
+  .tafel--nach-pin { padding-top: clamp(3rem, 6vw, 6rem); }
+  .zwei { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: clamp(2rem, 5vw, 5rem); align-items: center; }
+  .u2 { font-family: var(--sc-font-display); font-weight: 700; font-size: var(--sc-t-2xl); line-height: 1.04; letter-spacing: -0.028em; text-wrap: balance; }
+  .zeilen { margin-top: var(--sc-6, 2rem); border-top: 1px solid var(--fk-line); }
+  .zeilen > * { padding: 0.9rem 0; border-bottom: 1px solid var(--fk-line); max-width: var(--sc-measure); }
+  .blatt { position: relative; border: 1px solid var(--fk-line); box-shadow: var(--sc-e2); background: #fff; }
+  .blatt img { width: 100%; height: auto; }
+  .blatt__decke-huelle { position: absolute; inset: 0; }
+  .blatt__decke {
+    position: absolute; inset: 0; background: rgb(15 45 90 / 0.78);
+    clip-path: polygon(evenodd, 0 0, 100% 0, 100% 100%, 0 100%, 0 0, 4.59% 37.72%, 41.80% 37.72%, 41.80% 93.34%, 4.59% 93.34%, 4.59% 37.72%);
+  }
+  .blatt__rahmen { position: absolute; left: 4.59%; top: 37.72%; width: 37.21%; height: 55.62%; border: 2px solid var(--sc-accent); }
+  .bild-text { margin-top: 0.8rem; font-size: 0.875rem; color: var(--sc-ink-soft); }
+
+  /* Zwei Tafeln folgen aufeinander: die zweite liegt auf dem Grundton. */
+  .tafel--grund { background: var(--sc-canvas); }
+
+  /* --------------------------------------------------- Akt 4: Grenzen -- */
+  .grenzen { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 7fr); gap: clamp(2rem, 6vw, 6rem); align-items: start; }
+  .grenzen dl { border-top: 1px solid var(--fk-line); }
+  .grenzen dl > div { display: grid; grid-template-columns: 13rem 1fr; gap: 1.5rem; padding: 1.05rem 0; border-bottom: 1px solid var(--fk-line); }
+  .grenzen dt { font-weight: 600; }
+  .grenzen dd { color: var(--sc-ink-soft); max-width: 46ch; }
+  .grenzen__satz { margin-top: 1.25rem; font-size: 1.125rem; font-weight: 600; line-height: 1.35; max-width: 26ch; }
+
+  /* -------------------------------------------------- Akt 5: Vormerken -- */
+  .schluss {
+    --sc-ink: #FFFFFF; --sc-ink-soft: #C3CFE2; color: var(--sc-ink);
+    background: #0F2D5A;
+    padding: calc(var(--bar-h) + 1rem) var(--sc-gutter) calc(var(--stat-h) + 1rem);
+    display: grid; grid-template-rows: 1fr auto; gap: 1.5rem;
+  }
+  .schluss__haupt { align-self: center; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 24rem); gap: clamp(2rem, 6vw, 6rem); align-items: center; width: min(var(--sc-maxw), 100%); margin-inline: auto; }
+  .schluss__mitte { width: min(44rem, 100%); }
+  .spur svg { width: 100%; height: auto; overflow: visible; }
+  .spur path { fill: rgb(30 165 150 / 0.14); stroke: var(--sc-accent); stroke-width: 2; stroke-linejoin: round; vector-effect: non-scaling-stroke; stroke-dasharray: 8 6; }
+  .spur[data-da="1"] path { fill: rgb(30 165 150 / 0.34); stroke-dasharray: none; }
+  .spur[data-weg="1"] path { fill: none; stroke: rgb(255 255 255 / 0.3); }
+  .spur figcaption { margin-top: 1rem; display: grid; gap: 0.15rem; font-size: 0.875rem; color: var(--sc-ink-soft); }
+  .spur output { color: #fff; font-weight: 600; font-size: 1rem; }
+  .schluss h2 { font-family: var(--sc-font-display); font-weight: 800; font-size: var(--sc-t-3xl); line-height: 0.98; letter-spacing: -0.034em; }
+  .schluss__satz { margin-top: 1rem; font-size: var(--sc-t-lg); line-height: 1.42; color: var(--sc-ink-soft); max-width: 36rem; }
+  .merk { margin-top: 2rem; display: grid; grid-template-columns: 1fr auto; gap: 0.6rem; max-width: 36rem; }
+  .merk label { grid-column: 1 / -1; font-size: 0.875rem; font-weight: 600; }
+  .merk input {
+    min-height: 3.25rem; padding: 0 1rem; border-radius: 10px;
+    border: 1px solid rgb(255 255 255 / 0.5); background: #fff; color: #0F2D5A; font-size: 1.0625rem;
+    caret-color: #0E8073;
+  }
+  .merk .kn { min-height: 3.25rem; padding: 0 1.4rem; font-size: 1.0625rem; border-radius: 10px; }
+  .merk__klein { grid-column: 1 / -1; font-size: 0.875rem; line-height: 1.5; color: var(--sc-ink-soft); }
+  .fuss { display: flex; flex-wrap: wrap; gap: 0.4rem 1.5rem; justify-content: space-between; font-size: 0.8125rem; line-height: 1.5; color: var(--sc-ink-soft); border-top: 1px solid rgb(255 255 255 / 0.16); padding-top: 0.9rem; }
+  .fuss p { max-width: 46rem; }
+  .fuss ul { display: flex; gap: 1.2rem; }
+
+  /* ------------------------------------------------------------ schmal -- */
+  @media (max-width: 859px) {
+    :root { --stat-h: 46px; }
+    .titel__pfad, .marke-stand { display: none; }
+    .status__wege a:not([aria-current="true"]) { display: none; }
+    .status__wege a { padding-left: 0; box-shadow: none !important; }
+    .ws { grid-template-columns: minmax(0, 1fr); grid-template-rows: 54svh minmax(0, 1fr); gap: 0.55rem; padding-top: calc(var(--bar-h) + 0.5rem); padding-bottom: calc(var(--stat-h) + 0.5rem); }
+    .plan { gap: 0.45rem; }
+    .hinweise { width: 100%; min-height: 3.4rem; }
+    .hinweise li { padding: 0.5rem 0.75rem; font-size: 0.875rem; }
+    /* Die Seitenleiste rollt auch schmal in ihrer eigenen Zeile: Zusatz-Karten und „Übernommen“ liegen unter der Karte. */
+    .seite { padding: 2px 0; }
+    .seite[data-rollt="1"] { -webkit-mask-image: linear-gradient(#000 calc(100% - 1.25rem), transparent); mask-image: linear-gradient(#000 calc(100% - 1.25rem), transparent); }
+    .seite__kopf:not(.seite__kopf--ueb), .seite__zeile, .ki__bild, .ki__kanten, .seite__notiz { display: none; }
+    .zus .ki__kanten { display: grid; }
+    .seite:not([data-ueb="1"]) .seite__kopf--ueb, .seite:not([data-ueb="1"]) .ueb-liste { display: none; }
+    .zus__knopf { min-height: 2.75rem; align-items: center; }
+    .zus .kn--klein { min-height: 2.75rem; }
+    .ki { padding: 0.7rem 0.75rem; gap: 0.45rem; }
+    .fenster { left: 0.75rem; right: 0.75rem; width: auto; translate: 0 -50%; }
+    .zwei, .grenzen { grid-template-columns: minmax(0, 1fr); }
+    .grenzen dl > div { grid-template-columns: 1fr; gap: 0.25rem; }
+    .merk { grid-template-columns: 1fr; }
+    .schluss__haupt { grid-template-columns: minmax(0, 1fr); }
+    .spur { display: none; }
+    .schluss h2 { font-size: var(--sc-t-2xl); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .hinweise li, .ki__kanten li, .zus__karte { transition: none; }
+  }
+</style>
+</head>
+<body>
+
+<header class="titel">
+  <a class="titel__marke" href="index.html" aria-label="FlächenKlar, zur Startseite">
+    <img src="/favicon.svg" alt="" width="28" height="28">
+    <span class="wm">Flächen<b>Klar</b></span>
+  </a>
+  <ol class="titel__pfad" aria-label="Geöffnetes Beispiel">
+    <li>Muster-MFH (Demo)</li>
+    <li>EG</li>
+    <li>KI-Konturvorschlag</li>
+  </ol>
+  <div class="titel__rechts">
+    <span class="marke-stand">In Vorbereitung für 2027</span>
+    <a class="kn kn--navy kn--klein" href="#vormerken">Vormerken</a>
+  </div>
+</header>
+
+<nav class="status" aria-label="Abschnitte">
+  <ol class="status__wege" id="wege">
+    <li><a href="#vorschlag" aria-current="true">Vorschlag</a></li>
+    <li><a href="#ausschnitt">Ausschnitt</a></li>
+    <li><a href="#grenzen">Grenzen</a></li>
+    <li><a href="#vormerken">Vormerken</a></li>
+  </ol>
+  <p class="status__wert">Summe EG <output class="mono" id="summe">0,00 m²</output></p>
+</nav>
+
+<main>
+
+  <!-- 1 · VORSCHLAG: pin. Die Oberfläche hält, der Zustand läuft weiter. -->
+  <section id="vorschlag" data-sc-act="pin" data-sc-span="5">
+    <div data-sc-stage class="ws">
+
+      <div class="plan">
+        <svg id="plan" class="plan__svg" viewBox="0 0 1114.92 1035.28" role="img" aria-labelledby="planTitel planText">
+          <title id="planTitel">Beispielplan: Erdgeschoss eines Mehrfamilienhauses, Maßstab 1:100</title>
+          <desc id="planText">Grundriss mit Maßketten und Carports. Die vorgeschlagene Außenkontur des Hauptgebäudes hat acht Ecken. Die drei Carports sind getrennt vorgeschlagen, violett gestrichelt.</desc>
+          <defs>
+            <mask id="zug" maskUnits="userSpaceOnUse" x="0" y="0" width="1114.92" height="1035.28">
+              <path id="zugPfad" fill="none" stroke="#fff" stroke-width="16" pathLength="1" stroke-dasharray="1" stroke-dashoffset="1"/>
+            </mask>
+          </defs>
+          <image id="planBild" href="assets/ki/plan-eg.webp" width="1114.92" height="1035.28"/>
+          <path id="aussen" fill-rule="evenodd" d="M0 0H1114.92V1035.28H0Z M40 28H1095V1007H40Z"/>
+          <rect id="rahmen" x="40" y="28" width="1055" height="979" pathLength="1"/>
+          <text id="rahmenText" x="1095" y="19" text-anchor="end">Plan-Ausschnitt EG</text>
+          <g id="masse"></g>
+          <path id="flaeche"/>
+          <path id="kontur" mask="url(#zug)"/>
+          <g id="zusaetze"></g>
+          <g id="kanten"></g>
+          <g id="ecken"></g>
+          <circle id="stift" r="5"/>
+        </svg>
+
+        <ol class="hinweise" id="hinweise">
+          <li><b>1</b> · Plan-Ausschnitt um genau einen Grundriss ziehen. Wie gewohnt.</li>
+          <li><b>2</b> · Anfordern. Die Anfrage läuft im Hintergrund, Sie arbeiten weiter.</li>
+          <li><b>3</b> · Die KI liefert nur Eckpunkte.</li>
+          <li><b>4</b> · Die Fläche rechnet FlächenKlar aus Ihrem Maßstab. Wie bei jeder Fläche von Hand.</li>
+          <li><b>5</b> · Die Carports gehören nie zur Kontur. Die KI schlägt sie getrennt vor, violett gestrichelt.</li>
+          <li><b>6</b> · Jetzt Sie: Ecke ziehen und prüfen. Ein Vorschlag zählt erst, wenn Sie ihn übernehmen.</li>
+        </ol>
+      </div>
+
+      <aside class="seite" aria-label="Seitenleiste">
+        <p class="seite__kopf">Plan-Ausschnitt</p>
+        <p class="seite__zeile">EG <span class="massstab mono">1:100</span></p>
+
+        <section class="ki" aria-labelledby="kiTitel">
+          <header class="ki__kopf">
+            <span class="ki__marke">KI</span>
+            <h2 class="ki__titel" id="kiTitel" style="font-size:1rem">Kontur vorschlagen</h2>
+            <output class="ki__wert mono" id="kiWert" hidden></output>
+          </header>
+          <p class="ki__text" id="kiText">Plan-Ausschnitt um genau einen Grundriss ziehen, dann anfordern.</p>
+          <figure class="ki__bild" id="kiBild" hidden>
+            <span role="img" aria-label="Der Ausschnitt des Plans, der gesendet wird"></span>
+            <figcaption>Gesendet wird nur dieses Bild.</figcaption>
+          </figure>
+          <p class="ki__pruef" id="kiPruef" hidden></p>
+          <ol class="ki__kanten mono" id="kiKanten" aria-label="Kanten: Länge und Plan-Maß" hidden></ol>
+          <div class="ki__taten" id="kiTaten">
+            <button class="kn kn--teal kn--klein" type="button" id="knErst">Anfordern</button>
+            <button class="kn kn--klein" type="button" id="knZweit" hidden>Verwerfen</button>
+          </div>
+        </section>
+
+        <p class="zus-kopf" id="zusKopf" hidden></p>
+        <ol class="zus" id="zus" aria-label="Weitere Vorschläge"></ol>
+
+        <p class="seite__kopf seite__kopf--ueb">Übernommen</p>
+        <ol class="ueb-liste" id="uebListe" aria-label="Übernommene Flächen">
+          <li class="ueb" id="ueb"><i></i><span id="uebText">Noch keine Fläche.</span><output class="mono" id="uebWert"></output></li>
+        </ol>
+
+        <p class="seite__notiz">Vorschau. Der Ablauf ist am Beispielplan nachgestellt, mit der Kontur aus dem Beispielprojekt.</p>
+      </aside>
+
+      <div class="schleier" id="schleier"></div>
+      <div class="fenster" id="fenster">
+        <p class="fenster__stand">Zusatzmodul · in Vorbereitung für 2027</p>
+        <h1>Die KI zeichnet vor. <em>Sie prüfen.</em></h1>
+        <p class="fenster__satz">Statt jede Ecke von Hand zu setzen, prüfen Sie einen Vorschlag: Die KI zieht die Außenkontur nach und liest zu jeder Kante das Plan-Maß mit. Die Fläche rechnet FlächenKlar. Es zählt erst, was Sie übernehmen.</p>
+        <div class="fenster__taten">
+          <button class="kn kn--teal" type="button" id="knAblauf">Ablauf ansehen</button>
+          <a class="kn" href="#vormerken">Vormerken</a>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- 2 · AUSSCHNITT: flow + reveal. Das Blatt wird abgedeckt, der Ausschnitt bleibt. -->
+  <section id="ausschnitt" class="sc-section tafel tafel--nach-pin" data-sc-act="flow">
+    <div class="sc-wrap zwei">
+      <div data-sc-in data-sc-stagger="70">
+        <h2 class="u2">Gesendet wird nur der Ausschnitt.</h2>
+        <ul class="zeilen">
+          <li>Das ganze Blatt, der Plankopf außerhalb des Ausschnitts, Projektdaten und Dateinamen werden nicht gesendet.</li>
+          <li>Vor dem ersten Senden zeigt ein Fenster genau das Bild, das den PC verlässt.</li>
+          <li>Wörter, die keine Zahl und kein übliches Planwort sind, deckt FlächenKlar vor dem Senden ab. In gescannten Plänen geht das nicht. Dort prüfen Sie die Vorschau.</li>
+          <li>Ohne das Zusatzmodul stellt FlächenKlar keine Verbindung zu einem KI-Dienst her.</li>
+        </ul>
+      </div>
+      <figure>
+        <div class="blatt">
+          <img src="assets/ki/blatt.webp" width="1701" height="1056" alt="Das ganze Planblatt mit Schnitten, Erdgeschoss, Obergeschoss und Dachgeschoss." loading="lazy">
+          <div class="blatt__decke-huelle" data-sc-reveal="left" data-sc-reveal-at="0.32 0.58"><div class="blatt__decke"></div></div>
+          <div class="blatt__rahmen"></div>
+        </div>
+        <figcaption class="bild-text">Das Blatt bleibt auf dem PC. Hell ist, was gesendet wird.</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <!-- 3 · GRENZEN: flow + in. Verwaltungsteil, kurz. -->
+  <section id="grenzen" class="sc-section tafel tafel--grund" data-sc-act="flow">
+    <div class="sc-wrap grenzen">
+      <div class="grenzen__kopf">
+        <h2 class="u2" data-sc-in>Was die KI nicht entscheidet.</h2>
+        <p class="grenzen__satz" data-sc-in>Die Verantwortung für die Fläche bleibt bei Ihnen.</p>
+      </div>
+      <dl data-sc-in data-sc-stagger="60">
+        <div><dt>Garage, Carport, überdachte Terrasse</dt><dd>Gehören nie zur Kontur. Die KI schlägt sie getrennt vor. Ob sie zählen, entscheiden das einzelne Gebäude und Ihre Satzung.</dd></div>
+        <div><dt>Unsichere Ecken</dt><dd>Ecken, die die KI selbst für unsicher hält, sind im Plan orange oder rot markiert.</dd></div>
+        <div><dt>Plan-Maße</dt><dd>Zu jeder Kante liest die KI das gedruckte Maß mit. FlächenKlar vergleicht Soll und Ist und zeigt jede Abweichung.</dd></div>
+        <div><dt>Typische Fehler</dt><dd>Die KI folgt einer Maßlinie statt der Wand, bezieht eine offene Terrasse ein oder lässt einen Anbau weg. Prüfen Sie jede Ecke.</dd></div>
+        <div><dt>Ohne Vorschlag</dt><dd>Zeichnen von Hand geht immer.</dd></div>
+      </dl>
+    </div>
+  </section>
+
+  <!-- 4 · VORMERKEN: pin. Ein echtes Eingabefeld als Schluss. -->
+  <section id="vormerken" data-sc-act="pin" data-sc-span="1.25">
+    <div data-sc-stage class="schluss">
+      <div class="schluss__haupt">
+      <div class="schluss__mitte">
+        <h2>Vormerken.</h2>
+        <p class="schluss__satz">Der KI-Konturvorschlag kommt als Zusatzmodul, freigeschaltet je Gemeinde. Ohne das Modul bleibt Ihr FlächenKlar, wie es ist. Sie bekommen eine Nachricht mit den Bedingungen, sobald er zu haben ist. Sonst nichts.</p>
+        <form class="merk" id="merk">
+          <label for="gemeinde">Ihre Gemeinde oder Verwaltungsgemeinschaft</label>
+          <input id="gemeinde" name="gemeinde" type="text" autocomplete="organization" required>
+          <button class="kn kn--hell" type="submit">Vormerken</button>
+          <p class="merk__klein">Öffnet Ihr Mailprogramm mit einer fertigen Nachricht an <a href="mailto:info@flaechenklar.de?subject=Vormerken%20KI-Konturvorschlag">info@flaechenklar.de</a>. Diese Seite speichert nichts.</p>
+        </form>
+      </div>
+      <figure class="spur">
+        <svg id="spur" viewBox="0 0 10 10" aria-hidden="true"><path id="spurPfad"/></svg>
+        <figcaption><span>Ihr Stand auf dieser Seite</span><output id="spurText">Vorschlag, noch nicht übernommen.</output></figcaption>
+      </figure>
+      </div>
+      <footer class="fuss">
+        <p>Vorschau. Der Ablauf oben ist am Beispielplan nachgestellt.</p>
+        <ul>
+          <li><a href="impressum.html">Impressum</a></li>
+          <li><a href="datenschutz.html">Datenschutz</a></li>
+        </ul>
+      </footer>
+    </div>
+  </section>
+
+</main>
+
+<script src="scrollcraft.js"></script>
+<script>ScrollCraft.mount(document.body);</script>
+<script>
+/* ============================================================================
+   Signatur dieser Seite: die Oberfläche rechnet wirklich.
+   Eckpunkte und Maßstab stammen aus dem Beispielprojekt der Browser-Demo
+   (beispielplan.gfproj, Blatt MFH, EG, Kalibrierung 17,86 m). Die Fläche
+   entsteht hier wie im Programm: Gauß-Formel über die Ecken, geteilt durch
+   (Punkte je Meter)². Die Engine bleibt unberührt.
+   ========================================================================= */
+(function () {
+  'use strict';
+  var SVG = 'http://www.w3.org/2000/svg';
+  var PPM = 28.118701007838744;                       // Punkte je Meter
+  var NULLPUNKT = [90.10412779211066, 636.04505582689]; // Ecke des Planbilds im Blatt
+  var REFERENZ = [[355.32, 867.72], [857.52, 867.72], [857.52, 1205.148], [651, 1205.148],
+                  [651, 1259.352], [561.84, 1259.352], [561.84, 1205.148], [355.32, 1205.148]]
+    .map(function (p) { return [p[0] - NULLPUNKT[0], p[1] - NULLPUNKT[1]]; });
+  // Gedruckte Plan-Maße im Ausschnitt, je Kante (null: kein Maß im Ausschnitt).
+  // K4 bleibt ohne: die 1,92⁵ steht nur einmal im Plan, links, und gehört hier zu K6.
+  var SOLL = [17.86, 12.00, 7.345, null, 3.17, 1.925, 7.345, 12.00];
+  // Ort der gedruckten Zahl im Plan (Rahmen am Ort der Zahl).
+  var ZAHL_ORT = { 0: [488, 87, 56, 26], 1: [968, 374, 24, 50], 2: [639, 759, 58, 26], 4: [496, 759, 42, 26],
+                   5: [52, 569, 26, 52], 6: [340, 759, 58, 26], 7: [54, 374, 24, 50] };
+  var BLATT = [0, 0, 1114.92, 1035.28];
+  var AUSSCHNITT = [40, 28, 1055, 979];
+  var NAME = 'Hauptgebäude';
+  // Zusatzvorschläge: drei Carports, Ecken am Planbild abgelesen (Planpunkte, Außenkante der Pfosten bzw. die
+  // Hilfslinien der Maßketten). Der Doppelcarport rechts ist im Plan zweimal „Carport“ beschriftet und wird an der
+  // Achse der mittleren Pfostenreihe geteilt. SOLL je Kante wie oben: gedrucktes Einzelmaß an genau dieser Kante,
+  // sonst null (die 2,75 / 10 sind Kettenteile, die 5,80 unter dem Doppelcarport gilt für beide Stellplätze zusammen).
+  var ZUSAETZE = [
+    { ecken: [[87.4, 760.2], [166.1, 760.2], [166.1, 923.3], [87.4, 923.3]], soll: [null, 5.80, 2.80, null] },
+    { ecken: [[846.3, 700.7], [927.8, 700.7], [927.8, 863.75], [846.3, 863.75]], soll: [null, null, null, null] },
+    { ecken: [[927.8, 658.5], [1009.4, 658.5], [1009.4, 863.75], [927.8, 863.75]], soll: [null, 7.30, null, null] }
+  ];
+  // Wortlaut aus dem Programm (tool/js/ki-kontur-ui.js, TEXTE.hinweisCarport, je Satz eine Zeile, „Bitte …“ abgesetzt).
+  var HINWEIS_CARPORT = ['Kann zählen, wenn der Carport angebaut ist und einen Zugang zum Haus bietet.',
+                         'Manche Satzungen regeln Carports eigens.'];
+  var BITTE = 'Bitte im Einzelfall prüfen.';
+
+  var reduziert = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var schmal = matchMedia('(max-width: 859px)');
+  var $ = function (id) { return document.getElementById(id); };
+  var akt = $('vorschlag'), svg = $('plan');
+  var punkte = kopie(REFERENZ), uebernommen = false, verworfen = false;
+  var einheit = 1, letzterP = -1, geplant = false;
+
+  function kopie(a) { return a.map(function (p) { return [p[0], p[1]]; }); }
+  function klemme(v, a, b) { return Math.min(b === undefined ? 1 : b, Math.max(a === undefined ? 0 : a, v)); }
+  function rampe(p, a, b) { if (reduziert) return p >= a ? 1 : 0; var t = klemme((p - a) / (b - a)); return t * t * (3 - 2 * t); }
+  function zahl(v, stellen) { return v.toLocaleString('de-DE', { minimumFractionDigits: stellen, maximumFractionDigits: stellen }); }
+  function mass(v) { var r = Math.round(v * 1000); return zahl(r / 1000, r % 10 === 0 ? 2 : 3); }
+  function flaeche(pts) {
+    var s = 0;
+    for (var i = 0; i < pts.length; i++) { var a = pts[i], b = pts[(i + 1) % pts.length]; s += a[0] * b[1] - b[0] * a[1]; }
+    return Math.abs(s) / 2 / (PPM * PPM);
+  }
+  function laengen(pts) {
+    return pts.map(function (a, i) { var b = pts[(i + 1) % pts.length]; return Math.hypot(b[0] - a[0], b[1] - a[1]); });
+  }
+  function pfad(pts) { return 'M' + pts.map(function (p) { return p[0].toFixed(2) + ' ' + p[1].toFixed(2); }).join('L') + 'Z'; }
+  function neu(name, attrs, eltern) {
+    var e = document.createElementNS(SVG, name);
+    for (var k in attrs) e.setAttribute(k, attrs[k]);
+    if (eltern) eltern.appendChild(e);
+    return e;
+  }
+
+  /* ---- einmal aufbauen: Ecken, Kanten-Marken, Maß-Rahmen, Kantenliste ---- */
+  var ecken = [], kantenText = [], massRahmen = {}, kantenZeile = [];
+  REFERENZ.forEach(function (_, i) {
+    var g = neu('g', { 'class': 'ecke', tabindex: '-1', role: 'button',
+      'aria-label': 'Ecke ' + (i + 1) + ' verschieben. Pfeiltasten bewegen die Ecke.' }, $('ecken'));
+    neu('circle', { 'class': 'ecke__griff' }, g);
+    neu('circle', { 'class': 'ecke__punkt' }, g);
+    ecken.push(g);
+    var t = neu('text', { 'class': 'kante' }, $('kanten')); t.textContent = 'K' + (i + 1); kantenText.push(t);
+    var li = document.createElement('li'); li.innerHTML = '<b>K' + (i + 1) + '</b><span></span>';
+    $('kiKanten').appendChild(li); kantenZeile.push(li);
+    g.addEventListener('pointerdown', function (ev) { greifen(ev, i); });
+    g.addEventListener('keydown', function (ev) { tasten(ev, i); });
+  });
+  Object.keys(ZAHL_ORT).forEach(function (k) {
+    var o = ZAHL_ORT[k];
+    massRahmen[k] = neu('rect', { 'class': 'mass', x: o[0], y: o[1], width: o[2], height: o[3], rx: 4 }, $('masse'));
+  });
+
+  /* ---- Zusatzvorschläge: je Carport eine Umrandung und eine zugeklappte Karte ---- */
+  function zusatzMasse(z) {
+    var ok = 0, ab = 0, ohne = 0;
+    var zeilen = laengen(z.ecken).map(function (pt, i) {
+      var ist = pt / PPM, soll = z.soll[i];
+      if (soll === null) { ohne++; return { art: 'ohne', text: zahl(ist, 2) + ' m · ohne Plan-Maß' }; }
+      if (Math.abs(ist - soll) <= 0.01) { ok++; return { art: 'ok', text: mass(soll) + ' m · auf Plan-Maß' }; }
+      ab++; return { art: 'ab', text: zahl(ist, 2) + ' m ≠ ' + mass(soll) + ' m im Plan' };
+    });
+    var n = zeilen.length;
+    return { zeilen: zeilen, ab: ab, text: ok + ' von ' + n + ' Kanten auf Plan-Maß' + (ab ? ', ' + ab + (ab === 1 ? ' weicht ab' : ' weichen ab') : '') +
+      (ohne ? ', ' + ohne + ' ohne Plan-Maß' : '') + '.' };
+  }
+  function element(tag, klasse, text, eltern) {
+    var e = document.createElement(tag);
+    if (klasse) e.className = klasse;
+    if (text) e.textContent = text;
+    if (eltern) eltern.appendChild(e);
+    return e;
+  }
+  ZUSAETZE.forEach(function (z, i) {
+    z.zustand = 'offen'; z.auf = false;
+    z.pfad = neu('path', { 'class': 'zusatz', d: pfad(z.ecken) }, $('zusaetze'));
+    var li = element('li', 'zus__karte', '', $('zus')); z.karte = li;
+    var knopf = element('button', 'zus__knopf', '', li); z.knopf = knopf;
+    knopf.type = 'button'; knopf.setAttribute('aria-expanded', 'false');
+    element('span', 'ki__marke zus__marke', 'KI', knopf);
+    element('span', 'zus__titel', 'Carport', knopf);
+    element('output', 'zus__wert mono', zahl(flaeche(z.ecken), 2) + ' m²', knopf);
+    z.pfeil = element('span', 'zus__pfeil', '▸', knopf); z.pfeil.setAttribute('aria-hidden', 'true');
+    var rumpf = element('div', 'zus__rumpf', '', li); z.rumpf = rumpf;
+    rumpf.id = 'zusRumpf' + (i + 1); rumpf.hidden = true;
+    var ab = element('div', 'zus__ab', '', rumpf);
+    element('p', 'zus__lab', 'Erkannt', ab);
+    var marken = element('p', 'zus__marken', '', ab);
+    element('span', '', 'angebaut: nein', marken); element('span', '', 'Tür zum Haus: nicht erkennbar', marken);
+    ab = element('div', 'zus__ab', '', rumpf);
+    element('p', 'zus__lab', 'Zählt die Fläche mit?', ab);
+    var liste = element('ul', 'zus__liste', '', ab);
+    HINWEIS_CARPORT.forEach(function (s) { element('li', '', s, liste); });
+    element('p', 'zus__bitte', BITTE, ab);
+    ab = element('div', 'zus__ab', '', rumpf);
+    element('p', 'zus__lab', 'Maße', ab);
+    var m = zusatzMasse(z);
+    element('p', 'zus__masse', m.text, ab);
+    var kl = element('ol', 'ki__kanten mono', '', ab); kl.setAttribute('aria-label', 'Kanten: Länge und Plan-Maß');
+    m.zeilen.forEach(function (zl, k) {
+      var e = element('li', '', '', kl); e.setAttribute('data-art', zl.art);
+      element('b', '', 'K' + (k + 1), e); element('span', '', zl.text, e);
+    });
+    var taten = element('div', 'ki__taten', '', rumpf);
+    var ueb = element('button', 'kn kn--klein', m.ab ? 'Übernehmen (' + m.ab + (m.ab === 1 ? ' Warnung)' : ' Warnungen)') : 'Übernehmen', taten);
+    var weg = element('button', 'kn kn--klein', 'Verwerfen', taten);
+    ueb.type = weg.type = 'button';
+    knopf.addEventListener('click', function () {
+      z.auf = !z.auf; zeichne();
+      // Aufgeklappt rollt nur die Seitenleiste, bis die Karte ganz zu sehen ist (die Seite selbst bleibt stehen).
+      if (z.auf) {
+        var s = seite.getBoundingClientRect(), k = li.getBoundingClientRect();
+        var mehr = Math.min(k.bottom - s.bottom + 8, k.top - s.top - 4);
+        if (mehr > 0) seite.scrollBy({ top: mehr, behavior: reduziert ? 'auto' : 'smooth' });
+      }
+    });
+    ueb.addEventListener('click', function () { z.zustand = 'ueb'; z.auf = false; nachKarte(i); plane(); });
+    weg.addEventListener('click', function () { z.zustand = 'weg'; z.auf = false; nachKarte(i); plane(); });
+  });
+  // Nach Übernehmen oder Verwerfen verschwindet die Karte: der Fokus geht auf die nächste offene Karte, sonst auf die Hauptkarte.
+  function nachKarte(i) {
+    var rest = ZUSAETZE.filter(function (z, k) { return k > i && z.zustand === 'offen'; })
+      .concat(ZUSAETZE.filter(function (z, k) { return k < i && z.zustand === 'offen'; }));
+    requestAnimationFrame(function () { (rest.length ? rest[0].knopf : $('knErst')).focus({ preventScroll: true }); });
+  }
+
+  /* ---- Maße je Kante: Soll gegen Ist, wie im Programm beschrieben ---- */
+  function kantenStand() {
+    var l = laengen(punkte), ok = 0, ab = 0, ohne = 0;
+    var zeilen = l.map(function (pt, i) {
+      var ist = pt / PPM, soll = SOLL[i];
+      if (soll === null) { ohne++; return { art: 'ohne', text: zahl(ist, 2) + ' m · kein Maß im Ausschnitt' }; }
+      if (Math.abs(ist - soll) <= 0.01) { ok++; return { art: 'ok', text: mass(soll) + ' m · auf Plan-Maß' }; }
+      ab++; return { art: 'ab', text: zahl(ist, 2) + ' m ≠ ' + mass(soll) + ' m im Plan' };
+    });
+    return { zeilen: zeilen, ok: ok, ab: ab, ohne: ohne };
+  }
+
+  /* ---- Ansicht: schmal zeigt nur den Ausschnitt ---- */
+  function ansicht() {
+    var v = schmal.matches ? [AUSSCHNITT[0] - 12, AUSSCHNITT[1] - 40, AUSSCHNITT[2] + 24, AUSSCHNITT[3] + 52] : BLATT;
+    svg.setAttribute('viewBox', v.join(' '));
+    var m = svg.getScreenCTM();
+    einheit = m && m.a ? 1 / m.a : 1;                 // Plan-Punkte je Bildschirm-Pixel
+    var u = einheit;
+    $('rahmen').setAttribute('stroke-width', 1.6 * u);
+    $('rahmenText').setAttribute('font-size', 13 * u); $('rahmenText').setAttribute('stroke-width', 4 * u);
+    $('kontur').setAttribute('stroke-width', 2.6 * u);
+    $('stift').setAttribute('r', 5.5 * u); $('stift').setAttribute('stroke-width', 2 * u);
+    $('zugPfad').setAttribute('stroke-width', 12 * u);
+    // Griff nie größer als der Abstand zur Nachbar-Ecke, sonst greift man auf dem Handy die falsche.
+    var lref = laengen(REFERENZ);
+    ecken.forEach(function (g, i) {
+      g.children[0].setAttribute('r', Math.min(22 * u, 0.9 * Math.min(lref[i], lref[(i + lref.length - 1) % lref.length])));
+      g.children[1].setAttribute('r', 5.5 * u); g.children[1].setAttribute('stroke-width', 2.2 * u);
+    });
+    kantenText.forEach(function (t) { t.setAttribute('font-size', 11.5 * u); t.setAttribute('stroke-width', 3.5 * u); });
+    Object.keys(massRahmen).forEach(function (k) { massRahmen[k].setAttribute('stroke-width', 1.4 * u); });
+    ZUSAETZE.forEach(function (z) { z.pfad.setAttribute('stroke-width', 2.2 * u); });
+    letzterP = -1; zeichne();
+  }
+
+  /* ---- alles aus einem Fortschritt p (0..1) des Akts ---- */
+  function fortschritt() {
+    var r = akt.getBoundingClientRect(), weg = r.height - innerHeight;
+    return weg > 1 ? klemme(-r.top / weg) : 0;
+  }
+  function zeichne() {
+    geplant = false;
+    var p = fortschritt();
+    var fen = 1 - rampe(p, 0.04, 0.11);
+    var rah = rampe(p, 0.09, 0.19);
+    var zug = reduziert ? (p >= 0.30 ? 1 : 0) : klemme((p - 0.30) / 0.36);
+    var zu = rampe(p, 0.66, 0.72);
+    var mas = reduziert ? (p >= 0.73 ? 1 : 0) : klemme((p - 0.73) / 0.07);
+    // Zusätze erst nach der geschlossenen Kontur und ihren Maßen: der Höhepunkt bleibt die Hauskontur.
+    var zus = reduziert ? (p >= 0.80 ? 1 : 0) : klemme((p - 0.80) / 0.06);
+    var da = !verworfen;
+    var u = einheit;
+
+    // Fenster und Ausschnitt
+    $('fenster').style.opacity = fen; $('schleier').style.opacity = fen;
+    $('fenster').style.visibility = fen < 0.02 ? 'hidden' : 'visible';
+    $('aussen').style.opacity = 0.72 * rah;
+    $('rahmen').style.strokeDashoffset = 1 - rah;
+    $('rahmen').style.strokeDasharray = rah >= 1 ? (7 * u) + ' ' + (5 * u) : 1;
+    $('rahmenText').style.opacity = rah;
+
+    // Kontur
+    var l = laengen(punkte), summe = l.reduce(function (a, b) { return a + b; }, 0), lauf = 0;
+    var d = pfad(punkte);
+    $('zugPfad').setAttribute('d', d); $('kontur').setAttribute('d', d); $('flaeche').setAttribute('d', d);
+    $('zugPfad').style.strokeDashoffset = da ? 1 - zug : 1;
+    $('kontur').style.strokeDasharray = uebernommen ? 'none' : (8 * u) + ' ' + (5 * u);
+    $('flaeche').style.opacity = da ? zu * (uebernommen ? 0.3 : 0.16) : 0;
+    var stift = null;
+    punkte.forEach(function (pt, i) {
+      var an = da && zug > 0 && zug >= lauf / summe - 1e-9;
+      var g = ecken[i];
+      g.setAttribute('transform', 'translate(' + pt[0].toFixed(2) + ' ' + pt[1].toFixed(2) + ')');
+      g.style.opacity = an ? 1 : 0;
+      var frei = an && zug >= 1;
+      g.setAttribute('data-frei', frei ? '1' : '0'); g.setAttribute('tabindex', frei ? '0' : '-1');
+      g.style.pointerEvents = frei ? 'auto' : 'none';
+      var b = punkte[(i + 1) % punkte.length], ende = lauf + l[i];
+      if (zug * summe >= lauf && zug * summe < ende) {
+        var t = (zug * summe - lauf) / l[i]; stift = [pt[0] + (b[0] - pt[0]) * t, pt[1] + (b[1] - pt[1]) * t];
+      }
+      // Kanten-Marke außen an der Mitte
+      var nx = (b[1] - pt[1]) / (l[i] || 1), ny = -(b[0] - pt[0]) / (l[i] || 1);
+      kantenText[i].setAttribute('x', (pt[0] + b[0]) / 2 + nx * 13 * u);
+      kantenText[i].setAttribute('y', (pt[1] + b[1]) / 2 + ny * 13 * u);
+      kantenText[i].style.opacity = da && mas * 8 > i ? 1 : 0;
+      lauf = ende;
+    });
+    $('stift').style.opacity = da && stift && zug > 0 && zug < 1 ? 1 : 0;
+    if (stift) { $('stift').setAttribute('cx', stift[0]); $('stift').setAttribute('cy', stift[1]); }
+
+    // Maße
+    var stand = kantenStand();
+    stand.zeilen.forEach(function (z, i) {
+      var li = kantenZeile[i];
+      li.setAttribute('data-art', z.art); li.lastChild.textContent = z.text;
+      li.setAttribute('data-an', mas * 8 > i ? '1' : '0');
+      if (massRahmen[i]) {
+        massRahmen[i].style.opacity = da && mas * 8 > i ? 1 : 0;
+        massRahmen[i].setAttribute('data-ab', z.art === 'ab' ? '1' : '0');
+      }
+    });
+
+    // Zusätze: Umrandung je Carport, nacheinander eingeblendet; die Karten folgen derselben Rampe
+    var offen = 0;
+    ZUSAETZE.forEach(function (z, i) {
+      var an = reduziert ? zus : klemme(zus * ZUSAETZE.length - i);
+      var zeig = an > 0 && z.zustand !== 'weg';
+      z.pfad.style.opacity = zeig ? an : 0;
+      z.pfad.style.strokeDasharray = z.zustand === 'ueb' ? 'none' : (6 * u) + ' ' + (4 * u);
+      z.pfad.setAttribute('data-da', z.zustand === 'ueb' ? '1' : '0');
+      z.pfad.setAttribute('data-auf', z.auf ? '1' : '0');
+      var karteDa = an > 0 && z.zustand === 'offen';
+      z.karte.hidden = !karteDa;
+      z.karte.setAttribute('data-an', an >= 0.5 ? '1' : '0');
+      if (karteDa) offen++;
+      z.knopf.setAttribute('aria-expanded', z.auf ? 'true' : 'false');
+      if (z.auf) z.knopf.setAttribute('aria-controls', z.rumpf.id); else z.knopf.removeAttribute('aria-controls');
+      z.rumpf.hidden = !z.auf; z.pfeil.textContent = z.auf ? '▾' : '▸';
+    });
+    $('zusKopf').hidden = offen === 0;
+    $('zusKopf').textContent = 'Weitere Vorschläge (' + offen + '), zählen erst nach Übernahme';
+
+    // Hinweise: je Abschnitt genau einer
+    var schritt = p < 0.09 ? -1 : p < 0.19 ? 0 : p < 0.30 ? 1 : p < 0.66 ? 2 : p < 0.80 ? 3 : p < 0.89 ? 4 : 5;
+    Array.prototype.forEach.call($('hinweise').children, function (li, i) { li.setAttribute('data-an', i === schritt ? '1' : '0'); });
+
+    karte(p, zug, mas, stand, l.length);
+    rollt();
+    letzterP = p;
+  }
+
+  /* ---- Seitenleiste: läuft unten weiter, blendet sie dort aus (zeigt, dass sie rollt) ---- */
+  var seite = document.querySelector('.seite');
+  function rollt() { seite.setAttribute('data-rollt', seite.scrollHeight - seite.clientHeight - seite.scrollTop > 2 ? '1' : '0'); }
+  seite.addEventListener('scroll', rollt, { passive: true });
+
+  /* ---- die Karte in der Seitenleiste ---- */
+  function karte(p, zug, mas, stand, n) {
+    var A = flaeche(punkte), A0 = flaeche(REFERENZ);
+    var titel = $('kiTitel'), wert = $('kiWert'), text = $('kiText'), bild = $('kiBild'),
+        pruef = $('kiPruef'), kanten = $('kiKanten'), erst = $('knErst'), zweit = $('knZweit');
+    var zeigWert = false, zeigBild = false, zeigPruef = false, zeigKanten = false;
+    erst.hidden = false; zweit.hidden = true; erst.className = 'kn kn--teal kn--klein';
+
+    if (verworfen && p >= 0.30) {
+      titel.textContent = 'Vorschlag verworfen';
+      text.textContent = 'Zeichnen von Hand geht immer.';
+      erst.textContent = 'Neu anfordern'; erst.dataset.tat = 'neu';
+    } else if (p < 0.19) {
+      titel.textContent = 'Kontur vorschlagen';
+      text.textContent = 'Plan-Ausschnitt um genau einen Grundriss ziehen, dann anfordern.';
+      erst.textContent = 'Anfordern'; erst.dataset.tat = 'anfordern';
+    } else if (p < 0.30) {
+      titel.textContent = 'läuft … ' + Math.round(klemme((p - 0.19) / 0.11) * 14) + ' s';
+      text.textContent = 'Die Anfrage läuft im Hintergrund.';
+      zeigBild = true; erst.hidden = true;
+    } else if (zug < 1) {
+      var gesetzt = 0, lauf = 0, l = laengen(punkte), s = l.reduce(function (a, b) { return a + b; }, 0);
+      for (var i = 0; i < n; i++) { if (zug >= lauf / s - 1e-9) gesetzt++; lauf += l[i]; }
+      titel.textContent = 'Ecke ' + gesetzt + ' von ' + n;
+      text.textContent = 'Die KI liefert nur Eckpunkte.';
+      erst.hidden = true;
+    } else if (uebernommen) {
+      titel.textContent = 'Übernommen'; zeigWert = true;
+      text.textContent = 'Die Fläche ist angelegt. Korrigieren geht weiter: Ecke ziehen.';
+      erst.textContent = 'Zurücksetzen'; erst.dataset.tat = 'zurueck'; erst.className = 'kn kn--klein';
+      zeigKanten = true;
+    } else {
+      titel.textContent = 'Vorschlag'; zeigWert = true;
+      text.textContent = n + ' Ecken · zählt in keiner Summe, bis Sie übernehmen.';
+      if (mas > 0) {
+        zeigKanten = true; zeigPruef = true;
+        pruef.innerHTML = '<strong>Maße</strong>' + stand.ok + ' von ' + n + ' Kanten auf Plan-Maß' +
+          (stand.ab ? ', ' + stand.ab + (stand.ab === 1 ? ' weicht ab' : ' weichen ab') : '') +
+          (stand.ohne ? ', ' + stand.ohne + ' ohne Maß im Ausschnitt' : '') + '.';
+      }
+      erst.textContent = stand.ab && mas > 0 ? 'Übernehmen (' + stand.ab + (stand.ab === 1 ? ' Warnung)' : ' Warnungen)') : 'Übernehmen';
+      erst.dataset.tat = 'ok'; zweit.hidden = false;
+    }
+    var abw = (A - A0) / A0 * 100;
+    if ((zeigWert) && Math.abs(abw) > 1) {
+      zeigPruef = true;
+      pruef.innerHTML = '<strong>Zu prüfen</strong>Fläche „' + NAME + '“ weicht um ' + zahl(Math.abs(abw), 1) +
+        ' % vom KI-Vorschlag ab (' + zahl(A, 2) + ' m² statt ' + zahl(A0, 2) + ' m²). Bitte am Plan prüfen.';
+    }
+    wert.hidden = !zeigWert; if (zeigWert) wert.textContent = zahl(A, 2) + ' m²';
+    bild.hidden = !zeigBild; pruef.hidden = !zeigPruef; kanten.hidden = !zeigKanten;
+
+    var drin = uebernommen && !verworfen;
+    // Übernommene Carports sind danach Flächen wie jede andere: eigene Zeile „Carport“, zählen in der Summe.
+    var carports = ZUSAETZE.filter(function (z) { return z.zustand === 'ueb'; });
+    var summeC = carports.reduce(function (s, z) { return s + flaeche(z.ecken); }, 0);
+    $('summe').textContent = zahl((drin ? A : 0) + summeC, 2) + ' m²';
+    var leer = !drin && !carports.length;
+    seite.setAttribute('data-ueb', leer ? '0' : '1');   // schmal steht „Übernommen“ erst, wenn etwas übernommen ist
+    $('ueb').hidden = !drin && !leer;
+    $('ueb').setAttribute('data-da', drin ? '1' : '0');
+    $('uebText').textContent = drin ? NAME : 'Noch keine Fläche.';
+    $('uebWert').textContent = drin ? zahl(A, 2) + ' m²' : '';
+    var liste = $('uebListe'), sig = carports.map(function (z) { return ZUSAETZE.indexOf(z); }).join(',');
+    if (liste.getAttribute('data-sig') !== sig) {
+      liste.setAttribute('data-sig', sig);
+      while (liste.children.length > 1) liste.removeChild(liste.lastChild);
+      carports.forEach(function (z) {
+        var li = element('li', 'ueb', '', liste); li.setAttribute('data-da', '1');
+        element('i', '', '', li); element('span', '', 'Carport', li);
+        element('output', 'mono', zahl(flaeche(z.ecken), 2) + ' m²', li);
+      });
+    }
+
+    // Spur im Schluss: was der Besucher oben hinterlassen hat
+    var xs = punkte.map(function (q) { return q[0]; }), ys = punkte.map(function (q) { return q[1]; });
+    var x0 = Math.min.apply(null, xs), y0 = Math.min.apply(null, ys);
+    $('spur').setAttribute('viewBox', [x0, y0, Math.max.apply(null, xs) - x0, Math.max.apply(null, ys) - y0].join(' '));
+    $('spurPfad').setAttribute('d', pfad(punkte));
+    var spur = $('spur').parentNode;
+    spur.setAttribute('data-da', drin ? '1' : '0'); spur.setAttribute('data-weg', verworfen ? '1' : '0');
+    $('spurText').textContent = (verworfen ? 'Vorschlag verworfen. Zeichnen von Hand geht immer.'
+      : drin ? '„' + NAME + '“, ' + zahl(A, 2) + ' m², übernommen.'
+      : 'Vorschlag, ' + zahl(A, 2) + ' m², noch nicht übernommen.')
+      + (carports.length ? ' Dazu ' + (carports.length === 1 ? 'ein Carport' : carports.length + ' Carports') + ', ' + zahl(summeC, 2) + ' m².' : '');
+  }
+
+  /* ---- Knöpfe der Karte: echte Zustände, kein Film ---- */
+  function geheZu(p) {
+    var oben = akt.getBoundingClientRect().top + scrollY;
+    scrollTo({ top: oben + p * (akt.offsetHeight - innerHeight), behavior: reduziert ? 'auto' : 'smooth' });
+  }
+  $('knErst').addEventListener('click', function () {
+    var tat = this.dataset.tat;
+    if (tat === 'anfordern') geheZu(0.5);
+    else if (tat === 'ok') uebernommen = true;
+    else if (tat === 'zurueck') { uebernommen = false; punkte = kopie(REFERENZ); }
+    else if (tat === 'neu') {             // neue Anfrage: auch verworfene Zusätze kommen wieder, übernommene bleiben Flächen
+      verworfen = false; punkte = kopie(REFERENZ);
+      ZUSAETZE.forEach(function (z) { if (z.zustand === 'weg') z.zustand = 'offen'; });
+    }
+    plane();
+  });
+  $('knZweit').addEventListener('click', function () { verworfen = true; uebernommen = false; plane(); });
+  $('knAblauf').addEventListener('click', function () { geheZu(0.52); });
+
+  /* ---- Ecke ziehen: Zeiger und Tastatur ---- */
+  var zugIndex = -1;
+  function zuPlan(ev) {
+    var m = svg.getScreenCTM().inverse();
+    return [ev.clientX * m.a + ev.clientY * m.c + m.e, ev.clientX * m.b + ev.clientY * m.d + m.f];
+  }
+  function setze(i, x, y) {
+    var v = svg.viewBox.baseVal;
+    punkte[i] = [klemme(x, v.x + 6, v.x + v.width - 6), klemme(y, v.y + 6, v.y + v.height - 6)];
+    plane();
+  }
+  function greifen(ev, i) {
+    if (ecken[i].getAttribute('data-frei') !== '1') return;
+    ev.preventDefault(); zugIndex = i; ecken[i].setAttribute('data-zug', '1');
+  }
+  addEventListener('pointermove', function (ev) {
+    if (zugIndex < 0) return;
+    var q = zuPlan(ev); setze(zugIndex, q[0], q[1]);
+  });
+  function loslassen() { if (zugIndex >= 0) { ecken[zugIndex].removeAttribute('data-zug'); zugIndex = -1; } }
+  addEventListener('pointerup', loslassen); addEventListener('pointercancel', loslassen);
+  function tasten(ev, i) {
+    var w = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[ev.key];
+    if (!w || ecken[i].getAttribute('data-frei') !== '1') return;
+    ev.preventDefault();
+    var s = ev.shiftKey ? 5 : 1;                       // 1 Punkt sind rund 3,6 cm im Plan
+    setze(i, punkte[i][0] + w[0] * s, punkte[i][1] + w[1] * s);
+  }
+
+  /* ---- Statusbalken: aktueller Abschnitt ---- */
+  var wege = Array.prototype.slice.call(document.querySelectorAll('#wege a'));
+  var ziele = wege.map(function (a) { return document.querySelector(a.getAttribute('href')); });
+  function weg() {
+    var jetzt = 0;
+    ziele.forEach(function (z, i) { if (z.getBoundingClientRect().top <= innerHeight * 0.5) jetzt = i; });
+    wege.forEach(function (a, i) { a.setAttribute('aria-current', i === jetzt ? 'true' : 'false'); });
+  }
+
+  function plane() { if (!geplant) { geplant = true; requestAnimationFrame(function () { zeichne(); weg(); }); } }
+  addEventListener('scroll', plane, { passive: true });
+  addEventListener('resize', function () { requestAnimationFrame(ansicht); });
+  if (schmal.addEventListener) schmal.addEventListener('change', ansicht);
+  addEventListener('load', ansicht);
+  ansicht(); weg();
+
+  /* ---- Schluss: ein echtes Feld. Die Seite speichert nichts, sie bereitet die Mail vor. ---- */
+  $('merk').addEventListener('submit', function (ev) {
+    ev.preventDefault();
+    var g = $('gemeinde').value.trim();
+    var betreff = 'Vormerken KI-Konturvorschlag' + (g ? ' · ' + g : '');
+    var inhalt = 'Bitte merken Sie uns für den KI-Konturvorschlag vor.\n\nGemeinde oder Verwaltungsgemeinschaft: ' + g + '\nAnsprechperson: \n';
+    location.href = 'mailto:info@flaechenklar.de?subject=' + encodeURIComponent(betreff) + '&body=' + encodeURIComponent(inhalt);
+  });
+})();
+
+</script>
+</body>
+</html>

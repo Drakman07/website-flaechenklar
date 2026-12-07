@@ -23,7 +23,9 @@ const PUBLIC = path.join(WURZEL, "public");
 const DIST = path.join(WURZEL, "dist");
 const HOST = "https://flaechenklar.de";
 
-const SEITEN = ["index", "demo", "tutorial", "versionen", "impressum", "datenschutz", "404"];
+const SEITEN = ["index", "demo", "tutorial", "versionen", "impressum", "datenschutz", "404", "ki"];
+// Seiten ohne Fußzeile mit Programmversion (die KI-Ankündigung hat eine eigene Fußzeile aus dem Entwurf).
+const OHNE_STAND = new Set(["ki"]);
 const pfadVon = (name) => (name === "index" ? "/" : "/" + name);
 
 function abbruch(text) {
@@ -174,8 +176,10 @@ function kopf(name, html) {
   html = genau(html, name + ".html", /<link rel="icon" href="data:image\/svg\+xml,[^"]*">/, icons, "Favicon (data-URI)");
   if (name === "404") return html;
   const url = HOST + pfadVon(name);
+  // Steht in der Seite schon eine robots-Angabe (etwa noindex), gilt sie; sonst index,follow.
+  const robots = /<meta name="robots"/.test(html) ? "" : '<meta name="robots" content="index,follow">\n';
   const meta =
-    '<meta name="robots" content="index,follow">\n' +
+    robots +
     '<meta name="theme-color" content="#0F2D5A">\n' +
     '<link rel="canonical" href="' + url + '">\n' +
     '<meta property="og:type" content="website">\n' +
@@ -197,7 +201,7 @@ function kopf(name, html) {
 
 function adressen(text) {
   return text
-    .replace(/(["'])(index|demo|tutorial|versionen|impressum|datenschutz|404)\.html/g, (_, q, n) => q + pfadVon(n))
+    .replace(/(["'])(index|demo|tutorial|versionen|impressum|datenschutz|404|ki)\.html/g, (_, q, n) => q + pfadVon(n))
     .replace(/(["'(])(assets|fonts)\//g, "$1/$2/")
     .replace(/(["'])(seiten|rechtstext|scrollcraft)\.(css|js)\b/g, "$1/$2.$3");
 }
@@ -208,7 +212,7 @@ for (const name of SEITEN) {
   const datei = path.join(DIST, name + ".html");
   if (!fs.existsSync(datei)) abbruch(name + ".html fehlt in seite/");
   let html = fs.readFileSync(datei, "utf8");
-  html = genau(html, name + ".html", /(<p class="fuss__stand">Version )\d+\.\d+\.\d+ vom \d{2}\.\d{2}\.\d{4}\./g, "$1" + stand(aktuell), "Fußzeile mit Version");
+  if (!OHNE_STAND.has(name)) html = genau(html, name + ".html", /(<p class="fuss__stand">Version )\d+\.\d+\.\d+ vom \d{2}\.\d{2}\.\d{4}\./g, "$1" + stand(aktuell), "Fußzeile mit Version");
   if (name === "versionen") {
     html = genau(html, "versionen.html", /(<p class="stand">Aktuelle Programmversion: )\d+\.\d+\.\d+ vom \d{2}\.\d{2}\.\d{4}\./, "$1" + stand(aktuell), "Standzeile");
     html = marke(html, "versionen.html", "VERSIONEN", versionsListe);

@@ -20,7 +20,7 @@ const UMLEITUNGEN = new Map<string, string>([
 ]);
 
 /** Seiten aus dist/ (scripts/baue-seite.mjs); /<seite>.html leitet auf /<seite> um. */
-const SEITEN = new Set(["demo", "tutorial", "versionen", "impressum", "datenschutz"]);
+const SEITEN = new Set(["demo", "tutorial", "versionen", "impressum", "datenschutz", "ki"]);
 
 /**
  * Teil-Antworten (206) fuer die Videos der Startseite. Der Asset-Resolver
