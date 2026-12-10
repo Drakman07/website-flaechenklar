@@ -23,7 +23,7 @@ export type PreisstufeMitPreis = PreisstufeBasis & {
   bescheidModul: string;
   /** Rohwert des Add-ons für Berechnungen/Counter. */
   bescheidModulNumeric: number;
-  /** Wartung ab Jahr 2 MIT Bescheidmodul: 10 % auf (einmalig + bescheidModul). */
+  /** Wartung ab dem Kalenderjahr nach dem Vertragsschluss, MIT Bescheidmodul: 10 % auf (einmalig + bescheidModul). */
   wartungMitModul: string;
   wartungMitModulNumeric: number;
 };
