@@ -363,6 +363,8 @@
   .preise div:first-child dd { font: 800 var(--sc-t-xl)/1 var(--sc-font-display); letter-spacing: -0.02em; }
   .preise__anfrage { display: grid; gap: var(--sc-2); padding: 0.5rem 0 var(--sc-3); border-bottom: 1px solid var(--linie); }
   .preise__anfrage[hidden] { display: none; }
+  .preise__hinweis { margin-top: var(--sc-2); font-size: var(--sc-t-xs); color: var(--sc-ink-soft); }
+  .preise__hinweis[hidden] { display: none; }
   .preise__anfrage strong { font: 800 var(--sc-t-xl)/1 var(--sc-font-display); letter-spacing: -0.02em; }
   .preise__anfrage span { color: var(--sc-ink-soft); }
   .knopf { display: inline-flex; margin-top: var(--sc-6); background: var(--teal); color: var(--navy); font: 700 1.2rem/1 var(--sc-font-display);
@@ -1135,6 +1137,7 @@
                 <div><dt>Wartung je Jahr, nur Aufmaßmodul</dt><dd id="p-war-auf"></dd></div>
                 <div><dt>Wartung je Jahr, mit Bescheidmodul</dt><dd id="p-war"></dd></div>
               </dl>
+              <p class="preise__hinweis" data-liste="brutto" hidden>Endpreise einschließlich 19&nbsp;%&nbsp;USt.</p>
               <!-- Runde 10 (05.11.): „So starten Sie“ steht hier beim Preis und beim Knopf, nicht mehr neben dem Blatt am Seitenende. -->
               <p class="wege__titel" id="wege-titel">So starten Sie</p>
               <ol class="wege" aria-labelledby="wege-titel">
@@ -1306,7 +1309,8 @@
 
       <!-- Runde 9 (05.11.): das Blatt ist eine Sitzungsvorlage, die der Sachbearbeiter übernehmen kann. Wortlaut von Alexander
            freigegeben 05.11.2026 nach Rechtsquellen-Prüfung (Art. 37, 38, 66 GO; Art. 20 Abs. 1 Nr. 1 BayWiVG).
-           Beträge aus PREISE (preise.ts, netto); die Klassenwahl ist mit dem Preiswähler im Pin gekoppelt.
+           Beträge aus PREISLISTEN (preise.ts; bis 31.12.2026 netto, ab 01.01.2027 einschließlich USt, Wahl nach Datum im
+           Browser, Steuerangabe in data-v="steuer"); die Klassenwahl ist mit dem Preiswähler im Pin gekoppelt.
            Teal hinterlegte Felder sind direkt editierbar und gehen so in Kopie und Word-Datei. -->
       <div class="block block--unterschrift" id="unterschrift">
         <article class="beschluss" data-sc-in aria-labelledby="beschluss-titel">
@@ -1330,9 +1334,9 @@
               <li><h3>Finanzielle Auswirkungen</h3>
                 <p data-v="einzeln" hidden>Der Preis richtet sich nach dem Einzelangebot vom <span class="feld" contenteditable="true" spellcheck="false" role="textbox" aria-label="Datum des Einzelangebots">[Datum]</span>.</p>
                 <!-- Runde 11: Haken an = Bescheidmodul wird mitbeschlossen (kein „optional“), Wartung nur mit dem Betrag, der gilt. -->
-                <p data-v="liste">Die Lizenz kostet einmalig <span data-v="auf"></span> netto (Einwohnerklasse <span data-v="klasse"></span>)<span data-v="mod">, zuzüglich Bescheidmodul <span data-v="bes"></span> netto</span>. Die Pflege ist im Kalenderjahr des Vertragsschlusses enthalten. Ab dem 01.01. des Folgejahres kostet die Wartung <span data-v="ohne-mod"><span data-v="war-auf"></span></span><span data-v="mod"><span data-v="war"></span></span> netto je Kalenderjahr; sie ist mit 3-monatiger Frist zum 31.12. kündbar.</p>
+                <p data-v="liste">Die Lizenz kostet einmalig <span data-v="auf"></span> <span data-v="steuer">netto</span> (Einwohnerklasse <span data-v="klasse"></span>)<span data-v="mod">, zuzüglich Bescheidmodul <span data-v="bes"></span> <span data-v="steuer">netto</span></span>. Die Pflege ist im Kalenderjahr des Vertragsschlusses enthalten. Ab dem 01.01. des Folgejahres kostet die Wartung <span data-v="ohne-mod"><span data-v="war-auf"></span></span><span data-v="mod"><span data-v="war"></span></span> <span data-v="steuer">netto</span> je Kalenderjahr; sie ist mit 3-monatiger Frist zum 31.12. kündbar.</p>
                 <p>Die Mittel stehen unter <span class="feld" contenteditable="true" spellcheck="false" role="textbox" aria-label="Haushaltsstelle oder Produkt">[Haushaltsstelle / Produkt]</span> im Haushalt <span class="feld" contenteditable="true" spellcheck="false" role="textbox" aria-label="Haushaltsjahr">[Jahr]</span> zur Verfügung. Die Wartung ist ab dem Kalenderjahr nach dem Vertragsschluss als Folgekosten zu veranschlagen.</p></li>
-              <li><h3>Beschlussvorschlag</h3><p>Der <span class="feld" contenteditable="true" spellcheck="false" role="textbox" aria-label="Gremium im Beschlussvorschlag" data-gremium>[Gemeinderat / Ausschuss]</span> beschließt die Beschaffung der Software FlächenKlar <span data-v="preis-liste">zum Preis von <span data-v="auf"></span> netto<span data-v="mod"> zuzüglich Bescheidmodul <span data-v="bes"></span> netto</span></span><span data-v="preis-einzeln" hidden>zum Preis laut Einzelangebot</span>. Der Erste Bürgermeister wird ermächtigt, den Lizenzvertrag abzuschließen.</p></li>
+              <li><h3>Beschlussvorschlag</h3><p>Der <span class="feld" contenteditable="true" spellcheck="false" role="textbox" aria-label="Gremium im Beschlussvorschlag" data-gremium>[Gemeinderat / Ausschuss]</span> beschließt die Beschaffung der Software FlächenKlar <span data-v="preis-liste">zum Preis von <span data-v="auf"></span><span data-v="ohne-mod"> <span data-v="steuer">netto</span></span><span data-v="mod"> zuzüglich Bescheidmodul <span data-v="bes"></span>, jeweils <span data-v="steuer">netto</span></span></span><span data-v="preis-einzeln" hidden>zum Preis laut Einzelangebot</span>. Der Erste Bürgermeister wird ermächtigt, den Lizenzvertrag abzuschließen.</p></li>
             </ol>
           </div>
           <div class="vorlage-fuss">
@@ -1343,7 +1347,9 @@
             </div>
             <p class="vorlage-fuss__hinweis">Die farbig hinterlegten Felder können Sie direkt überschreiben. Ob ein Beschluss nötig ist oder der Erste Bürgermeister selbst entscheidet, regelt Ihre Geschäftsordnung (Art. 37 GO).</p>
           </div>
-          <p class="beschluss__fussnote">Als Kleinunternehmer nach § 19 UStG weise ich für Leistungen bis 31.12.2026 keine Umsatzsteuer aus. Ab 01.01.2027 bin ich umsatzsteuerpflichtig: Bei Vertragsschluss ab dem 10.12.2026 beginnt die Wartung am 01.01. des Folgejahres und wird nach der dann gültigen Preisliste netto zzgl. 19 % USt berechnet.</p>
+          <!-- Fußnote je Preisliste: das Skript zeigt die gültige, der Bau setzt hidden nach Baudatum (scripts/baue-seite.mjs). -->
+          <p class="beschluss__fussnote" data-liste="brutto" hidden>Alle Beträge sind Endpreise einschließlich 19&nbsp;%&nbsp;USt.</p>
+          <p class="beschluss__fussnote" data-liste="netto">Als Kleinunternehmer nach § 19 UStG weise ich für Leistungen bis 31.12.2026 keine Umsatzsteuer aus. Ab 01.01.2027 bin ich umsatzsteuerpflichtig: Bei Vertragsschluss ab dem 10.12.2026 beginnt die Wartung am 01.01. des Folgejahres und wird nach der dann gültigen Preisliste einschließlich 19 % USt berechnet.</p>
         </article>
       </div>
 
@@ -1399,16 +1405,40 @@ ScrollCraft.mount(document.body);
   }
 
   /* Preise aus src/content/preise.ts der Website, unverändert. Über 30.000 seit 04.11.2026 ohne Listenpreis (Preis auf Anfrage).
-     Auf flaechenklar.de schreibt scripts/baue-seite.mjs die Liste zwischen den Marken bei jedem Bauen neu aus preise.ts. */
+     Auf flaechenklar.de schreibt scripts/baue-seite.mjs die Listen zwischen den Marken bei jedem Bauen neu aus preise.ts.
+     Seit 11.12.2026 zwei Listen: bis 31.12.2026 netto (Kleinunternehmer), ab 01.01.2027 einschließlich USt. */
   /* PREISE:START */
-  var PREISE = [
-    { klasse: 'bis 3.000', auf: '1.600 €', bes: '250 €', warAuf: '160 €', war: '185 €' },
-    { klasse: '3.000 bis 8.000', auf: '3.100 €', bes: '500 €', warAuf: '310 €', war: '360 €' },
-    { klasse: '8.000 bis 15.000', auf: '5.800 €', bes: '900 €', warAuf: '580 €', war: '670 €' },
-    { klasse: '15.000 bis 30.000', auf: '10.500 €', bes: '1.600 €', warAuf: '1.050 €', war: '1.210 €' },
-    { klasse: 'über 30.000', aufAnfrage: true }
+  var PREISLISTEN = [
+    { ab: '', art: 'netto', steuer: 'netto', stufen: [
+      { klasse: 'bis 3.000', auf: '1.600 €', bes: '250 €', warAuf: '160 €', war: '185 €' },
+      { klasse: '3.000 bis 8.000', auf: '3.100 €', bes: '500 €', warAuf: '310 €', war: '360 €' },
+      { klasse: '8.000 bis 15.000', auf: '5.800 €', bes: '900 €', warAuf: '580 €', war: '670 €' },
+      { klasse: '15.000 bis 30.000', auf: '10.500 €', bes: '1.600 €', warAuf: '1.050 €', war: '1.210 €' },
+      { klasse: 'über 30.000', aufAnfrage: true }
+    ] },
+    { ab: '2027-01-01', art: 'brutto', steuer: 'einschließlich 19 % USt', stufen: [
+      { klasse: 'bis 3.000', auf: '1.760 €', bes: '275 €', warAuf: '175 €', war: '205 €' },
+      { klasse: '3.000 bis 8.000', auf: '3.415 €', bes: '545 €', warAuf: '345 €', war: '395 €' },
+      { klasse: '8.000 bis 15.000', auf: '6.375 €', bes: '990 €', warAuf: '635 €', war: '735 €' },
+      { klasse: '15.000 bis 30.000', auf: '11.555 €', bes: '1.760 €', warAuf: '1.155 €', war: '1.330 €' },
+      { klasse: 'über 30.000', aufAnfrage: true }
+    ] }
   ];
   /* PREISE:ENDE */
+  // Gültig ist die letzte Liste, deren Stichtag (00:00 Ortszeit) erreicht ist: Zum Jahreswechsel zeigt die Seite die
+  // neue Liste ohne neuen Bau. Gewählt wird einmal beim Laden.
+  var LISTE = PREISLISTEN[0];
+  (function () {
+    var jetzt = new Date();
+    PREISLISTEN.forEach(function (l) {
+      var t = l.ab.split('-');
+      if (l.ab && jetzt >= new Date(+t[0], +t[1] - 1, +t[2])) LISTE = l;
+    });
+  })();
+  var PREISE = LISTE.stufen;
+  Array.prototype.forEach.call(document.querySelectorAll('[data-liste]'), function (f) {
+    f.hidden = f.getAttribute('data-liste') !== LISTE.art;
+  });
   var klassen = document.getElementById('klassen');
   var vKlassen = document.getElementById('v-klassen');
   var vorlage = document.getElementById('vorlage');
@@ -1429,7 +1459,7 @@ ScrollCraft.mount(document.body);
     document.getElementById('p-bes').textContent = p.bes;
     document.getElementById('p-war-auf').textContent = p.warAuf + ' p. a.';
     document.getElementById('p-war').textContent = p.war + ' p. a.';
-    var werte = { klasse: p.klasse + ' Einwohner', auf: p.auf, bes: p.bes, 'war-auf': p.warAuf, war: p.war };
+    var werte = { klasse: p.klasse + ' Einwohner', auf: p.auf, bes: p.bes, 'war-auf': p.warAuf, war: p.war, steuer: LISTE.steuer };
     Object.keys(werte).forEach(function (k) { alle('[data-v="' + k + '"]').forEach(function (e) { e.textContent = werte[k]; }); });
   }
   function modul() {
