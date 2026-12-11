@@ -49,9 +49,15 @@
       <p>Dieses Impressum gilt auch für das Instagram-Profil von FlächenKlar, das LinkedIn-Profil von Alexander Geitner und die LinkedIn-Unternehmensseite von FlächenKlar.</p>
     </div>
 
-    <div>
+    <!-- Je Preisliste ein Block (src/content/preise.ts): der Bau zeigt den zum Baudatum, das Skript unten den zum heutigen Datum. -->
+    <div data-liste="netto">
       <h2>Kleinunternehmerregelung</h2>
       <p>Als Kleinunternehmer sind meine Umsätze nach § 19 UStG von der Umsatzsteuer befreit; es wird keine Umsatzsteuer berechnet oder ausgewiesen.</p>
+    </div>
+
+    <div data-liste="brutto" data-ab="2027-01-01" hidden>
+      <h2>Umsatzsteuer-ID</h2>
+      <p>Umsatzsteuer-Identifikationsnummer gemäß § 27a UStG: DE443418347</p>
     </div>
 
     <div>
@@ -97,5 +103,17 @@
     <p class="fuss__stand">Version 1.5.7 vom 23.10.2026. Änderungen öffentlich unter <span class="fuss__ziel"><a href="versionen.html">flaechenklar.de/versionen</a>.</span></p>
   </footer>
 </div>
+<script>
+  // Zum Jahreswechsel ohne neuen Bau: ab dem Stichtag (00:00 Ortszeit, data-ab vom Bau aus preise.ts) gilt der Block der Liste brutto.
+  (function () {
+    var b = document.querySelector('[data-liste="brutto"][data-ab]');
+    var t = b ? b.getAttribute('data-ab').split('-') : [];
+    if (t.length !== 3) return;
+    var art = new Date() >= new Date(+t[0], +t[1] - 1, +t[2]) ? 'brutto' : 'netto';
+    Array.prototype.forEach.call(document.querySelectorAll('[data-liste]'), function (e) {
+      e.hidden = e.getAttribute('data-liste') !== art;
+    });
+  })();
+</script>
 </body>
 </html>

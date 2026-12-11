@@ -4,7 +4,9 @@
 // 2. Aus src/content/versionen.ts: Versionsliste (/versionen), Block „Neu in Version“ (/tutorial) und die
 //    Programmversion in Fußzeile und Standzeile. versionen.ts bleibt am Ort, das Release-Werkzeug des
 //    Programms (tool/tools/bump-version.js) schreibt dort jeden Release hinein.
-// 3. Aus src/content/preise.ts: Preisliste des Preiswählers (Startseite) und das Angebot im JSON-LD.
+// 3. Aus src/content/preise.ts: alle Preislisten für Preiswähler und Sitzungsvorlage (Startseite; das Skript im Browser
+//    wählt nach dem Datum), dazu nach Baudatum das Angebot im JSON-LD und die vorgerenderten Steuerangaben
+//    (Umgebungsvariable BAUDATUM=JJJJ-MM-TT stellt das Baudatum für eine Probe vor).
 // 4. Saubere Adressen: demo.html -> /demo, index.html -> /, relative assets/ und fonts/ -> absolut.
 // 5. Kopf je Seite: canonical, Open Graph, Twitter-Karte, Favicons; JSON-LD auf der Startseite.
 // 6. Aus src/content/kundenkarte.json und src/content/geo/bayern.json: Block „Verbreitung“ mit der Bayernkarte
@@ -45,13 +47,33 @@ function literal(datei, name, typ) {
   return new Function("return (" + roh + ");")();
 }
 const versionen = literal("versionen.ts", "versionen", "Version");
-const preise = literal("preise.ts", "preise", "Preisstufe");
+const preislisten = literal("preise.ts", "preislisten", "Preisliste");
 const aktuell = versionen[0];
 const oeffentlich = versionen
   .filter((v) => v.oeffentlich !== false)
   .map((v) => ({ ...v, punkte: v.punkte.filter((p) => p.oeffentlich !== false) }));
-const mitPreis = preise.filter((p) => !p.aufAnfrage);
-if (!aktuell || !oeffentlich.length || !mitPreis.length) abbruch("versionen.ts oder preise.ts leer");
+if (!aktuell || !oeffentlich.length) abbruch("versionen.ts leer");
+
+// Stichtag als Datum um 00:00 Ortszeit (wie im Browser), nicht als UTC.
+function stichtag(iso) {
+  const t = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso || "");
+  if (!t) abbruch("Stichtag " + JSON.stringify(iso) + " ist kein ISO-Datum (JJJJ-MM-TT)");
+  return new Date(+t[1], +t[2] - 1, +t[3]);
+}
+if (!preislisten.length || preislisten[0].gueltigAb) abbruch("preise.ts: die erste Preisliste darf keinen Stichtag haben");
+const klassenVon = (l) => l.stufen.map((p) => p.einwohner).join("|");
+preislisten.forEach((l, i) => {
+  if (!l.stufen.some((p) => !p.aufAnfrage)) abbruch("preise.ts: Preisliste " + (i + 1) + " ohne Stufe mit Preis");
+  if (klassenVon(l) !== klassenVon(preislisten[0])) abbruch("preise.ts: Preisliste " + (i + 1) + " hat andere Einwohnerklassen");
+  if (i > 0 && !(stichtag(l.gueltigAb) > (i > 1 ? stichtag(preislisten[i - 1].gueltigAb) : 0))) abbruch("preise.ts: Stichtage nicht aufsteigend");
+  if (l.preiseSind === "brutto" && !(l.umsatzsteuerProzent > 0)) abbruch("preise.ts: Preisliste " + (i + 1) + " brutto ohne Steuersatz");
+});
+// Gültig ist die letzte Liste, deren Stichtag erreicht ist (dieselbe Regel wie im Browser).
+const baudatum = process.env.BAUDATUM ? stichtag(process.env.BAUDATUM) : new Date();
+const bauListe = preislisten.filter((l) => !l.gueltigAb || baudatum >= stichtag(l.gueltigAb)).pop();
+// Geschützte Leerzeichen um das %, damit „19 % USt“ nicht umbricht (Kopie und Word-Datei machen ein Leerzeichen daraus).
+const steuerText = (l) => (l.preiseSind === "brutto" ? "einschließlich " + l.umsatzsteuerProzent + "\u00a0%\u00a0USt" : "netto");
+const mitPreis = bauListe.stufen.filter((p) => !p.aufAnfrage);
 
 const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 const js = (s) => "'" + String(s).replace(/\\/g, "\\\\").replace(/'/g, "\\'") + "'";
@@ -99,16 +121,43 @@ const neuBlock =
   "          </div>";
 
 const preisListe =
-  "  var PREISE = [\n" +
-  preise
-    .map((p) => {
-      const klasse = js(p.einwohner.replace(" – ", " bis "));
-      return p.aufAnfrage
-        ? "    { klasse: " + klasse + ", aufAnfrage: true }"
-        : "    { klasse: " + klasse + ", auf: " + js(p.einmalig) + ", bes: " + js(p.bescheidModul) + ", warAuf: " + js(p.wartung) + ", war: " + js(p.wartungMitModul) + " }";
-    })
+  "  var PREISLISTEN = [\n" +
+  preislisten
+    .map(
+      (l) =>
+        "    { ab: " + js(l.gueltigAb || "") + ", art: " + js(l.preiseSind) + ", steuer: " + js(steuerText(l)) + ", stufen: [\n" +
+        l.stufen
+          .map((p) => {
+            const klasse = js(p.einwohner.replace(" – ", " bis "));
+            return p.aufAnfrage
+              ? "      { klasse: " + klasse + ", aufAnfrage: true }"
+              : "      { klasse: " + klasse + ", auf: " + js(p.einmalig) + ", bes: " + js(p.bescheidModul) + ", warAuf: " + js(p.wartung) + ", war: " + js(p.wartungMitModul) + " }";
+          })
+          .join(",\n") +
+        "\n    ] }",
+    )
     .join(",\n") +
   "\n  ];";
+
+// Ohne Skript gilt der Stand zum Baudatum: Steuerangaben der Sitzungsvorlage und die passenden Blöcke je Liste.
+function steuerStand(html) {
+  html = genau(html, "index.html", /(<span data-v="steuer">)[^<]*(<\/span>)/g, "$1" + steuerText(bauListe) + "$2", "Steuerangabe (data-v=steuer)");
+  return listenStand(html, "index.html");
+}
+
+// Elemente mit data-liste="netto|brutto" (Fußnoten, Hinweis am Preiswähler, Impressum): sichtbar ist nur die Liste zum Baudatum.
+// Ein data-ab bekommt den Stichtag der ersten Brutto-Liste (das Impressum schaltet damit im Browser um).
+const bruttoAb = (preislisten.find((l) => l.preiseSind === "brutto") || {}).gueltigAb || "";
+function listenStand(html, datei) {
+  return genau(
+    html,
+    datei,
+    /<(p|div)((?: class="[^"]*")?) data-liste="(netto|brutto)"((?: data-ab="[^"]*")?)( hidden)?>/g,
+    (_, tag, klasse, art, ab) =>
+      "<" + tag + klasse + ' data-liste="' + art + '"' + (ab ? ' data-ab="' + bruttoAb + '"' : "") + (art === bauListe.preiseSind ? "" : " hidden") + ">",
+    "Blöcke je Preisliste (data-liste)",
+  );
+}
 
 function textOhneTags(html) {
   return html.replace(/<[^>]+>/g, "").replace(/\s+/g, " ").replace(/&nbsp;/g, " ").replace(/&amp;/g, "&").trim();
@@ -144,7 +193,9 @@ function jsonLd(html, beschreibung) {
         lowPrice: String(Math.min(...zahlen)),
         highPrice: String(Math.max(...zahlen)),
         offerCount: String(mitPreis.length),
-        description: "Einmalkauf gestaffelt nach Einwohnerklasse der Kommune, über 30.000 Einwohner auf Anfrage.",
+        description:
+          "Einmalkauf gestaffelt nach Einwohnerklasse der Kommune, über 30.000 Einwohner auf Anfrage." +
+          (bauListe.preiseSind === "brutto" ? " Endpreise einschließlich " + bauListe.umsatzsteuerProzent + " % USt." : ""),
       },
     },
     {
@@ -219,6 +270,8 @@ for (const name of SEITEN) {
   }
   if (name === "tutorial") html = marke(html, "tutorial.html", "NEU", neuBlock);
   if (name === "index") html = marke(html, "index.html", "PREISE", preisListe, true);
+  if (name === "index") html = steuerStand(html);
+  if (name === "impressum") html = listenStand(html, "impressum.html");
   if (name === "index") html = marke(html, "index.html", "KUNDENKARTE", kundenkarteBlock(WURZEL, abbruch));
   html = kopf(name, html);
   html = adressen(html);
@@ -234,5 +287,6 @@ for (const css of ["seiten.css", "rechtstext.css", "scrollcraft.css"]) {
 console.log(
   "baue-seite: " + SEITEN.length + " Seiten nach dist/, Programmversion " + aktuell.version + " (" + aktuell.datum + "), " +
     oeffentlich.length + " von " + versionen.length + " Versionen öffentlich, neueste öffentliche " + n0.version + ", " +
-    mitPreis.length + " Preisstufen mit Preis.",
+    preislisten.length + " Preislisten, zum Baudatum gilt " + (bauListe.gueltigAb ? "die ab " + bauListe.gueltigAb : "die erste") +
+    " (" + bauListe.preiseSind + ", " + mitPreis.length + " Stufen mit Preis).",
 );
