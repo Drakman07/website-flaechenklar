@@ -17,13 +17,13 @@
   .kino__jetzt strong { font: 700 var(--t-lg)/1.2 var(--font-anzeige); letter-spacing: -0.015em; }
   /* Hinweis, wenn der Film nach Play nicht startet (Behördennetze sperren teils MP4, gemessen 09.11.2026 im Markt Postbauer-Heng). */
   .kino__hinweis { margin-top: var(--s-4); padding: var(--s-3) var(--s-4); border-left: 2px solid var(--teal); background: var(--navy-hell);
-    font-size: var(--t-sm); line-height: 1.55; color: #DCE4EF; max-width: 66ch; }
+    font-size: var(--t-sm); line-height: 1.55; color: var(--tinte-zart); max-width: 66ch; }
   .kino__hinweis[hidden] { display: none; }
   .kapitel { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--linie); max-height: min(70vh, 44rem); overflow-y: auto; scrollbar-width: thin;
-    scrollbar-color: color-mix(in oklab, #FFFFFF 28%, transparent) transparent; }
+    scrollbar-color: var(--rahmen) transparent; }
   .kapitel button { display: grid; grid-template-columns: 2.2rem minmax(0, 1fr) auto; gap: var(--s-3); align-items: baseline; width: 100%;
     min-height: 44px; padding: 0.7rem 0.6rem 0.7rem 0.75rem; background: transparent; border: 0; border-bottom: 1px solid var(--linie);
-    color: #FFFFFF; font: 400 var(--t-sm)/1.35 var(--font-text); text-align: left; cursor: pointer;
+    color: var(--tinte); font: 400 var(--t-sm)/1.35 var(--font-text); text-align: left; cursor: pointer;
     transition: background-color var(--d-fast) var(--ease-out); }
   .kapitel button:hover { background: var(--navy-hell); }
   .kapitel button:focus-visible { outline-offset: -2px; }
@@ -38,7 +38,7 @@
   .version__punkte { list-style: none; margin: var(--s-4) 0 0; padding: 0; display: grid; gap: var(--s-4); }
   .version__punkte li { display: grid; gap: 0.2rem; }
   .version__punkte strong { font: 700 var(--t-base)/1.35 var(--font-anzeige); letter-spacing: -0.01em; }
-  .version__punkte span { font-size: var(--t-sm); line-height: 1.55; color: #DCE4EF; }
+  .version__punkte span { font-size: var(--t-sm); line-height: 1.55; color: var(--tinte-zart); }
   .weiter { display: inline-block; margin-top: var(--s-5); font-weight: 600; font-size: var(--t-sm); }
   .zeile-knoepfe { display: flex; flex-wrap: wrap; gap: var(--s-4) var(--s-6); align-items: center; margin-top: var(--s-5); }
   .zeile-knoepfe a:not(.knopf) { font-weight: 600; font-size: var(--t-sm); }
@@ -118,7 +118,7 @@
 <div class="fuss-rahmen">
   <footer class="fuss">
     <span>FlächenKlar · Alexander Geitner · Postbauer-Heng</span>
-    <nav aria-label="Rechtliches"><a href="versionen.html">Versionen</a><a href="impressum.html">Impressum</a><a href="datenschutz.html">Datenschutz</a><a href="https://www.instagram.com/flaechenklar/">Instagram</a></nav>
+    <nav aria-label="Weitere Seiten"><a href="tutorial.html">Tutorial</a><a href="versionen.html">Versionen</a><a href="ki.html">KI-Konturvorschlag</a><a href="impressum.html">Impressum</a><a href="datenschutz.html">Datenschutz</a><a href="https://www.instagram.com/flaechenklar/">Instagram</a></nav>
     <p class="fuss__stand">Version 1.5.7 vom 23.10.2026. Änderungen öffentlich unter <span class="fuss__ziel"><a href="versionen.html">flaechenklar.de/versionen</a>.</span></p>
   </footer>
 </div>
