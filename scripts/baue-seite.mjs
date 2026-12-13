@@ -4,20 +4,21 @@
 // 2. Aus src/content/versionen.ts: Versionsliste (/versionen), Block „Neu in Version“ (/tutorial) und die
 //    Programmversion in Fußzeile und Standzeile. versionen.ts bleibt am Ort, das Release-Werkzeug des
 //    Programms (tool/tools/bump-version.js) schreibt dort jeden Release hinein.
-// 3. Aus src/content/preise.ts: alle Preislisten für Preiswähler und Sitzungsvorlage (Startseite; das Skript im Browser
-//    wählt nach dem Datum), dazu nach Baudatum das Angebot im JSON-LD und die vorgerenderten Steuerangaben
-//    (Umgebungsvariable BAUDATUM=JJJJ-MM-TT stellt das Baudatum für eine Probe vor).
+// 3. Aus src/content/preise.ts: alle Preislisten für Preiswähler und Sitzungsvorlage (Startseite, über assets/daten.js;
+//    das Skript im Browser wählt nach dem Datum), dazu nach Baudatum das Angebot im JSON-LD und die vorgerenderten
+//    Steuerangaben (Umgebungsvariable BAUDATUM=JJJJ-MM-TT stellt das Baudatum für eine Probe vor).
 // 4. Saubere Adressen: demo.html -> /demo, index.html -> /, relative assets/ und fonts/ -> absolut.
 // 5. Kopf je Seite: canonical, Open Graph, Twitter-Karte, Favicons; JSON-LD auf der Startseite.
-// 6. Aus src/content/kundenkarte.json und src/content/geo/bayern.json: Block „Verbreitung“ mit der Bayernkarte
-//    (Startseite, scripts/kundenkarte.mjs).
+// 6. Startseite (seit Dezember 2026 „Modell im Split“): dist/assets/daten.js mit Preislisten, Programmversion,
+//    Kunden aus src/content/kundenkarte.json und Bayern-Umriss aus src/content/geo/bayern.json (scripts/startdaten.mjs).
+//    Die Seite rechnet und zeichnet im Browser daraus; Fußzeile und Steuerangaben sind für Besucher ohne Skript vorgerendert.
 //
 // Bricht ab, wenn eine Marke fehlt oder ein interner .html-Link übrig bleibt.
 // Aufruf: npm run build
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { kundenkarteBlock } from "./kundenkarte.mjs";
+import { startDaten } from "./startdaten.mjs";
 
 const WURZEL = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const SEITE = path.join(WURZEL, "seite");
@@ -26,8 +27,9 @@ const DIST = path.join(WURZEL, "dist");
 const HOST = "https://flaechenklar.de";
 
 const SEITEN = ["index", "demo", "tutorial", "versionen", "impressum", "datenschutz", "404", "ki"];
-// Seiten ohne Fußzeile mit Programmversion (die KI-Ankündigung hat eine eigene Fußzeile aus dem Entwurf).
-const OHNE_STAND = new Set(["ki"]);
+// Seiten ohne Fußzeile mit Programmversion (die KI-Ankündigung hat eine eigene Fußzeile aus dem Entwurf; die Startseite
+// trägt die Version in <span id="version">, siehe unten).
+const OHNE_STAND = new Set(["ki", "index"]);
 const pfadVon = (name) => (name === "index" ? "/" : "/" + name);
 
 function abbruch(text) {
@@ -76,8 +78,6 @@ const steuerText = (l) => (l.preiseSind === "brutto" ? "einschließlich " + l.um
 const mitPreis = bauListe.stufen.filter((p) => !p.aufAnfrage);
 
 const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
-const js = (s) => "'" + String(s).replace(/\\/g, "\\\\").replace(/'/g, "\\'") + "'";
-
 // ---------- 1. Kopieren
 // Nur den Inhalt leeren: unter Windows hält ein laufendes wrangler dev den Ordner selbst fest (EPERM).
 fs.mkdirSync(DIST, { recursive: true });
@@ -119,31 +119,6 @@ const neuBlock =
   n0.punkte.map((p) => "              <li><strong>" + esc(p.titel) + "</strong><span>" + esc(p.text) + "</span></li>").join("\n") + "\n" +
   "            </ul>\n" +
   "          </div>";
-
-const preisListe =
-  "  var PREISLISTEN = [\n" +
-  preislisten
-    .map(
-      (l) =>
-        "    { ab: " + js(l.gueltigAb || "") + ", art: " + js(l.preiseSind) + ", steuer: " + js(steuerText(l)) + ", stufen: [\n" +
-        l.stufen
-          .map((p) => {
-            const klasse = js(p.einwohner.replace(" – ", " bis "));
-            return p.aufAnfrage
-              ? "      { klasse: " + klasse + ", aufAnfrage: true }"
-              : "      { klasse: " + klasse + ", auf: " + js(p.einmalig) + ", bes: " + js(p.bescheidModul) + ", warAuf: " + js(p.wartung) + ", war: " + js(p.wartungMitModul) + " }";
-          })
-          .join(",\n") +
-        "\n    ] }",
-    )
-    .join(",\n") +
-  "\n  ];";
-
-// Ohne Skript gilt der Stand zum Baudatum: Steuerangaben der Sitzungsvorlage und die passenden Blöcke je Liste.
-function steuerStand(html) {
-  html = genau(html, "index.html", /(<span data-v="steuer">)[^<]*(<\/span>)/g, "$1" + steuerText(bauListe) + "$2", "Steuerangabe (data-v=steuer)");
-  return listenStand(html, "index.html");
-}
 
 // Elemente mit data-liste="netto|brutto" (Fußnoten, Hinweis am Preiswähler, Impressum): sichtbar ist nur die Liste zum Baudatum.
 // Ein data-ab bekommt den Stichtag der ersten Brutto-Liste (das Impressum schaltet damit im Browser um).
@@ -269,10 +244,12 @@ for (const name of SEITEN) {
     html = marke(html, "versionen.html", "VERSIONEN", versionsListe);
   }
   if (name === "tutorial") html = marke(html, "tutorial.html", "NEU", neuBlock);
-  if (name === "index") html = marke(html, "index.html", "PREISE", preisListe, true);
-  if (name === "index") html = steuerStand(html);
+  if (name === "index") {
+    // Ohne Skript gilt der Stand zum Baudatum; start.js setzt beides aus assets/daten.js neu.
+    html = genau(html, "index.html", /(<span id="version">)[^<]*(<\/span>)/, "$1Version " + aktuell.version + " vom " + aktuell.datum + "$2", "Fußzeile mit Version (span#version)");
+    html = genau(html, "index.html", /(<span data-v="steuer">)[^<]*(<\/span>)/g, "$1" + steuerText(bauListe) + "$2", "Steuerangabe (data-v=steuer)");
+  }
   if (name === "impressum") html = listenStand(html, "impressum.html");
-  if (name === "index") html = marke(html, "index.html", "KUNDENKARTE", kundenkarteBlock(WURZEL, abbruch));
   html = kopf(name, html);
   html = adressen(html);
   const rest = html.match(/(["'])(?!https?:)[a-z0-9-]+\.html\b/g);
@@ -283,6 +260,9 @@ for (const css of ["seiten.css", "rechtstext.css", "scrollcraft.css"]) {
   const datei = path.join(DIST, css);
   fs.writeFileSync(datei, adressen(fs.readFileSync(datei, "utf8")));
 }
+// ---------- 6. Daten der Startseite
+fs.mkdirSync(path.join(DIST, "assets"), { recursive: true });
+fs.writeFileSync(path.join(DIST, "assets", "daten.js"), startDaten(WURZEL, preislisten, aktuell, abbruch));
 
 console.log(
   "baue-seite: " + SEITEN.length + " Seiten nach dist/, Programmversion " + aktuell.version + " (" + aktuell.datum + "), " +

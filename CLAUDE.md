@@ -61,7 +61,7 @@ Das Projekt hat **kein Test-Framework** (Vitest o.ä.) — bewusst, weil
 statische Marketing-Site. Gate stattdessen:
 - `npm run typecheck` (TS strict, `src/content` und `worker`)
 - `npm run build` (Bau-Skript bricht bei fehlender Marke oder übrigem `.html`-Link ab)
-- Playwright-Proben aus `scrollcraft/builds/flaechenklar-split/lab/` gegen `npm run dev` (Wrangler, Port 8787), darunter `uebernahme.cjs`
+- Playwright-Proben aus `scrollcraft/builds/flaechenklar-split/lab/` gegen `npm run dev` (Wrangler, Port 8787), darunter `uebernahme.cjs`; für die Startseite „Modell im Split“ (Dezember 2026) `scrollcraft/builds/flaechenklar-modell-split/lab/` mit `uebernahme.cjs`, `pruefen.cjs` und `gegencheck.cjs funktion`, jeweils mit `BASIS=http://localhost:8787/`
 - Auf Live: PowerShell `Invoke-WebRequest`-basierter Bundle-Check ob
   Asset-URLs im JS auftauchen
 
