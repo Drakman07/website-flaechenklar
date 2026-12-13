@@ -13,13 +13,13 @@
   .formular[hidden] { display: none; }
   .formular .breit { grid-column: 1 / -1; }
   .feld-titel { display: block; font-size: var(--t-sm); color: var(--tinte-weich); margin-bottom: var(--s-2); }
-  .eingabe { width: 100%; min-height: 48px; padding: 0.7rem 0.85rem; font: 400 var(--t-base)/1.4 var(--font-text); color: #FFFFFF;
-    background: var(--navy-tief); border: 1px solid color-mix(in oklab, #FFFFFF 34%, transparent); border-radius: 6px;
+  .eingabe { width: 100%; min-height: 48px; padding: 0.7rem 0.85rem; font: 400 var(--t-base)/1.4 var(--font-text); color: var(--tinte);
+    background: var(--feld); border: 1px solid var(--rahmen); border-radius: 6px;
     transition: border-color var(--d-fast) var(--ease-out); }
   textarea.eingabe { min-height: 8.5rem; resize: vertical; }
-  .eingabe:hover { border-color: color-mix(in oklab, #FFFFFF 55%, transparent); }
+  .eingabe:hover { border-color: var(--tinte-weich); }
   .eingabe:focus-visible { outline: 2px solid var(--teal-hell); outline-offset: 2px; border-color: var(--teal-hell); }
-  .eingabe[aria-invalid="true"] { border: 2px solid #FFFFFF; }
+  .eingabe[aria-invalid="true"] { border: 2px solid var(--tinte); }
   .eingabe:disabled { opacity: 0.6; }
 
   /* Wahl als Knöpfe wie der Preiswähler der Startseite, technisch Radio-Felder (Pfeiltasten, Pflichtfeld). */
@@ -28,26 +28,26 @@
   .wahl__knoepfe { display: flex; flex-wrap: wrap; gap: var(--s-2); }
   .wahl input { position: absolute; opacity: 0; width: 1px; height: 1px; }
   .wahl label { display: inline-flex; align-items: center; min-height: 44px; padding: 0.5rem 0.85rem; border-radius: 6px; cursor: pointer;
-    border: 1px solid color-mix(in oklab, #FFFFFF 28%, transparent); font-size: var(--t-sm); color: #FFFFFF;
+    border: 1px solid var(--rahmen); background: var(--feld); font-size: var(--t-sm); color: var(--tinte);
     transition: background-color var(--d-fast) var(--ease-out), border-color var(--d-fast) var(--ease-out); }
   .wahl label:hover { border-color: var(--teal); }
   /* Navy-tief statt Navy: Navy auf Teal hat nur 4,46:1, für kleine Schrift zu wenig (Navy-tief 5,1:1). */
   .wahl input:checked + label { background: var(--teal); border-color: var(--teal); color: var(--navy-tief); font-weight: 600; }
   .wahl input:focus-visible + label { outline: 2px solid var(--teal-hell); outline-offset: 2px; }
-  .wahl[aria-invalid="true"] label { border-color: #FFFFFF; }
-  .haken { display: inline-flex; align-items: center; gap: 0.6rem; min-height: 44px; font-size: var(--t-sm); color: #FFFFFF; cursor: pointer; }
+  .wahl[aria-invalid="true"] label { border-color: var(--tinte); }
+  .haken { display: inline-flex; align-items: center; gap: 0.6rem; min-height: 44px; font-size: var(--t-sm); color: var(--tinte); cursor: pointer; }
   .haken input { width: 1.15rem; height: 1.15rem; accent-color: var(--teal); }
 
-  .fehlertext { display: flex; align-items: center; gap: 0.45rem; margin-top: var(--s-2); font-size: var(--t-xs); font-weight: 600; color: #FFFFFF; }
+  .fehlertext { display: flex; align-items: center; gap: 0.45rem; margin-top: var(--s-2); font-size: var(--t-xs); font-weight: 600; color: var(--tinte); }
   .fehlertext::before { content: "!"; display: inline-grid; place-items: center; flex: none; width: 1.1rem; height: 1.1rem; border-radius: 50%;
-    background: #FFFFFF; color: var(--navy); font: 800 0.72rem/1 var(--font-anzeige); }
+    background: var(--tinte); color: var(--hell); font: 800 0.72rem/1 var(--font-anzeige); }
   .fehlertext[hidden] { display: none; }
   .hinweis { font-size: var(--t-xs); line-height: 1.55; color: var(--tinte-weich); max-width: 60ch; }
   .meldung { border-radius: 6px; padding: var(--s-5); }
-  .meldung--fehler { border: 2px solid #FFFFFF; background: var(--navy-hell); font-size: var(--t-sm); }
-  .meldung--erfolg { border: 1px solid var(--teal); background: color-mix(in oklab, var(--teal) 14%, var(--navy)); max-width: 52rem; }
+  .meldung--fehler { border: 2px solid var(--tinte); background: var(--feld); font-size: var(--t-sm); }
+  .meldung--erfolg { border: 1px solid var(--teal); background: color-mix(in oklab, var(--teal) 10%, #FFFFFF); max-width: 52rem; }
   .meldung--erfolg h2 { font: 800 var(--t-lg)/1.2 var(--font-anzeige); letter-spacing: -0.015em; }
-  .meldung--erfolg p { margin-top: var(--s-3); color: #DCE4EF; }
+  .meldung--erfolg p { margin-top: var(--s-3); color: var(--tinte-zart); }
   .meldung[hidden] { display: none; }
   .knopf-text { margin-top: var(--s-4); background: none; border: 0; padding: 0.4rem 0; font: 600 var(--t-sm)/1.2 var(--font-text); color: var(--teal-hell);
     text-decoration: underline; text-underline-offset: 0.25em; cursor: pointer; }
@@ -165,7 +165,7 @@
 <div class="fuss-rahmen">
   <footer class="fuss">
     <span>FlächenKlar · Alexander Geitner · Postbauer-Heng</span>
-    <nav aria-label="Rechtliches"><a href="versionen.html">Versionen</a><a href="impressum.html">Impressum</a><a href="datenschutz.html">Datenschutz</a><a href="https://www.instagram.com/flaechenklar/">Instagram</a></nav>
+    <nav aria-label="Weitere Seiten"><a href="tutorial.html">Tutorial</a><a href="versionen.html">Versionen</a><a href="ki.html">KI-Konturvorschlag</a><a href="impressum.html">Impressum</a><a href="datenschutz.html">Datenschutz</a><a href="https://www.instagram.com/flaechenklar/">Instagram</a></nav>
     <p class="fuss__stand">Version 1.5.7 vom 23.10.2026. Änderungen öffentlich unter <span class="fuss__ziel"><a href="versionen.html">flaechenklar.de/versionen</a>.</span></p>
   </footer>
 </div>
