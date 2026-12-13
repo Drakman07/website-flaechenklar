@@ -25,13 +25,13 @@ führt zur Demo-Anfrage.
   öffentliche Marketing-Videos akzeptabel)
 - **Custom Domain:** `videos.flaechenklar.de` (verknüpft, SSL aktiv)
 - **CORS-Origins:** `https://flaechenklar.de`, `https://www.flaechenklar.de`,
-  `http://localhost:5173` (Vite-Dev), `http://localhost:8787` (wrangler dev) —
+  `http://localhost:5173` (aus der Vite-Zeit, kein Dev-Server nutzt ihn mehr), `http://localhost:8787` (wrangler dev) —
   gesetzt am 12.09.2026 per `npx wrangler r2 bucket cors set flaechenklarvideos --file <json>`
   (JSON-Format: `{"rules":[{"allowed":{"origins":[...],"methods":[...],"headers":[...]},"maxAgeSeconds":3600}]}`)
 - **CORS-Methods:** GET, HEAD — **CORS-Headers:** `Range`
 - **Achtung `<track>`:** Die CORS-Regel allein reicht nicht. Ein Cross-Origin-VTT
   laedt der Browser nur, wenn das `<video>` `crossOrigin="anonymous"` traegt
-  (`src/components/VideoPlayer.tsx`, gesetzt sobald `captions` da ist). Dann laufen
+  (in `seite/*.html` am `<video>` setzen, sobald ein `<track>` dazukommt). Dann laufen
   MP4 und Poster ebenfalls im CORS-Modus. Beim Umschalten Asset-URLs per `?v=N`
   neu versionieren, sonst kann der `immutable`-Cache eine alte Antwort ohne
   `Access-Control-Allow-Origin` wiederverwenden. Details: `docs/video-assets.md`.
@@ -61,19 +61,19 @@ Das Projekt hat **kein Test-Framework** (Vitest o.ä.) — bewusst, weil
 statische Marketing-Site. Gate stattdessen:
 - `npm run typecheck` (TS strict, `src/content` und `worker`)
 - `npm run build` (Bau-Skript bricht bei fehlender Marke oder übrigem `.html`-Link ab)
-- Playwright-Proben aus `scrollcraft/builds/flaechenklar-split/lab/` gegen `npm run dev` (Wrangler, Port 8787), darunter `uebernahme.cjs`
+- Playwright-Proben aus `scrollcraft/builds/flaechenklar-split/lab/` gegen `npm run dev` (Wrangler, Port 8787), darunter `uebernahme.cjs`; für die Startseite „Modell im Split“ (Dezember 2026) `scrollcraft/builds/flaechenklar-modell-split/lab/` mit `uebernahme.cjs`, `pruefen.cjs` und `gegencheck.cjs funktion`, jeweils mit `BASIS=http://localhost:8787/`
 - Auf Live: PowerShell `Invoke-WebRequest`-basierter Bundle-Check ob
   Asset-URLs im JS auftauchen
 
 ### Verhältnis zum Prüf-Gate des Hauptordners
 
-- `website/` ist ganz Änderungsklasse **Bagatelle** (kein Review, kein Gate; Quelle: `../.claude/hooks/pruef_mapping.py`). Bis 06.11.2026 galt das nur für `src/content/`, der Astro-Code war „normal ohne Agent“. Entscheidung Alexander 06.11.2026: bewusst Bagatelle, weil die Seite keinen Login, keine Daten und keine Zahlung hat und ein Fehler als Layout sichtbar wird, nicht still.
+- `website/` ist ganz Änderungsklasse **Bagatelle** (kein Review, kein Gate; Quelle: `../.claude/hooks/pruef_mapping.py`). Entscheidung Alexander: bewusst Bagatelle, weil die Seite keinen Login, keine Daten und keine Zahlung hat und ein Fehler als Layout sichtbar wird, nicht still.
 - Wird aus einer Session im Hauptordner committet/gepusht, läuft trotzdem `../.claude/hooks/fk_pruef_gate.py` (PreToolUse) — es blockt nur, wenn seit dem letzten Marker Pfade mit Prüf-Agent editiert wurden.
 - Vor `git push`: `py fk.py done` im Hauptordner (Lint, Source↔Live, offene Prüfungen). Regeln: `../CLAUDE.md`, Abschnitte „Prüf-Pflicht“ und „Änderungs-Klassen“.
 
 ## Offene Punkte / Roadmap
 
-Der frühere Statusdump (Roadmap-Kopf + PR-Historie bis 2026-05-17) ist am 20.08.2026 nach `memory\project_website_status_verlauf.md` ausgelagert (Kern-Schicht-Diät, Welle 2 des Anweisungs-Audits) — reine Textmigration, kein Wissensverlust, nur seltener geladen.
+Roadmap-Kopf und PR-Historie: Memory `project_website_status_verlauf.md`.
 
 ## GitHub
 
@@ -84,10 +84,6 @@ Der frühere Statusdump (Roadmap-Kopf + PR-Historie bis 2026-05-17) ist am 20.08
 - **Cloudflare R2 ist DSGVO-mäßig die saubere Wahl** für selbst gehostete
   Videos. Kein Cookie-Banner, eigene Custom-Domain, kein Tracker,
   Egress kostenlos. Ein Bauamt-User wird das schätzen.
-- **`window.setTimeout(..., 50)` für Cross-Route-Scroll** ist
-  pragmatisch, hat in den Reviews einen „nice but not necessary"-Tag
-  bekommen. Wenn's mal komisch wirkt, durch effect-basiertes
-  scroll-on-route-change ersetzen.
 - **Google-Suche braucht PNG-Favicons, nicht nur SVG.** Auch wenn moderne
   Browser SVG-Favicons mögen, liest der Googlebot bevorzugt PNG-Varianten
   in mehreren Größen (16/32/48/96/192). Zusätzlich muss das
@@ -106,14 +102,10 @@ Der frühere Statusdump (Roadmap-Kopf + PR-Historie bis 2026-05-17) ist am 20.08
   globale Config nicht). `gh`-Befehle stolpern genauso → `--repo
   <owner>/<name>` explizit angeben, dann kann gh die Repo-Detection
   überspringen.
-- **Don't merge PRs zu früh, wenn noch Folge-Commits pending sind.**
-  Klassische Race-Condition zwischen Welle 2: PR #4 hatte nur den ersten
-  Commit (mit Switcher), Cleanup-Commit lag noch lokal. User merged
-  während Cleanup gepusht wurde — Cleanup landete nicht in main, sondern
-  nur auf der toten Feature-Branch. Lehre: warten bis explizit „ist alles
-  in der Branch" gesagt wird, dann erst mergen. Oder: PR-Beschreibung
-  klar markieren wenn weitere Commits folgen (Draft-PR + readyForReview-
-  Flag). Recovery klappte aber sauber: revert-of-revert + cherry-pick
-  des verlorenen Cleanup-Commits über PR #6.
+- **PRs erst als fertig melden, wenn alle Commits in der Branch sind.**
+  Folgen noch Commits, die PR als Draft führen und erst danach auf
+  „ready for review“ stellen; sonst merged Alexander womöglich einen
+  Teilstand. Ging ein Commit verloren: revert-of-revert plus cherry-pick
+  des verlorenen Commits über eine neue PR.
 
 Rückblick ohne Fallstrick-Charakter (SDD, Video, Animationen, A11y-Muster, Portrait-Pipeline): `../anleitungen/website-historie.md`.

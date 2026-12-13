@@ -6,7 +6,9 @@ die Akte, Bescheid-Entwurf nach Art. 5 KAG Bayern auf Wunsch.
 
 ## Stack
 
-- Statische Seiten in `seite/` (HTML, CSS, Scroll-Engine `scrollcraft.js`), seit 09.11.2026
+- Statische Seiten in `seite/` (HTML, CSS), seit 09.11.2026; die Startseite seit Dezember 2026 mit
+  eigenem WebGL-Modell (`start.css`, `start.js`, `modell.js`, Three.js unter `seite/assets/vendor/`),
+  die KI-Seite mit der Scroll-Engine `scrollcraft.js`
 - Bau-Skript `scripts/baue-seite.mjs` (Node, ohne Abhängigkeiten)
 - Cloudflare Workers (Static Assets binding), Deploy via GitHub Actions
 
@@ -28,12 +30,13 @@ Nach Änderungen in `seite/` oder `src/content/` neu bauen (`npm run build`), wr
 - kopiert `public/` und `seite/` nach `dist/`
 - füllt aus `src/content/versionen.ts` die Versionsliste (`/versionen`), den Block
   „Neu in Version“ (`/tutorial`) und die Programmversion in jeder Fußzeile
-- füllt aus `src/content/preise.ts` den Preiswähler der Startseite und das Angebot im JSON-LD
+- schreibt für die Startseite `dist/assets/daten.js` (`scripts/startdaten.mjs`): Preislisten aus
+  `src/content/preise.ts`, Programmversion, Kunden aus `src/content/kundenkarte.json` und den
+  Bayern-Umriss aus `src/content/geo/bayern.json`; Preiswähler, Sitzungsvorlage und Bayernkarte
+  rechnen im Browser daraus. Fußzeile und Steuerangaben sind zum Baudatum vorgerendert
+- füllt aus `src/content/preise.ts` das Angebot im JSON-LD
 - schreibt Links auf saubere Adressen um (`demo.html` → `/demo`, `assets/` → `/assets/`)
 - ergänzt je Seite canonical, Open Graph, Twitter-Karte und Favicons, auf der Startseite JSON-LD
-
-- baut aus `src/content/kundenkarte.json` und `src/content/geo/bayern.json` den Block
-  „Verbreitung“ der Startseite (Bayernkarte, drei Zahlen, Liste; `scripts/kundenkarte.mjs`)
 
 `src/content/versionen.ts` bleibt an diesem Ort: das Release-Werkzeug des Programms
 (`tool/tools/bump-version.js`) schreibt dort bei jedem Release einen Eintrag hinein.
