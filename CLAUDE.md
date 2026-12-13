@@ -25,7 +25,7 @@ führt zur Demo-Anfrage.
   öffentliche Marketing-Videos akzeptabel)
 - **Custom Domain:** `videos.flaechenklar.de` (verknüpft, SSL aktiv)
 - **CORS-Origins:** `https://flaechenklar.de`, `https://www.flaechenklar.de`,
-  `http://localhost:5173` (Vite-Dev), `http://localhost:8787` (wrangler dev) —
+  `http://localhost:5173` (aus der Vite-Zeit, kein Dev-Server nutzt ihn mehr), `http://localhost:8787` (wrangler dev) —
   gesetzt am 12.09.2026 per `npx wrangler r2 bucket cors set flaechenklarvideos --file <json>`
   (JSON-Format: `{"rules":[{"allowed":{"origins":[...],"methods":[...],"headers":[...]},"maxAgeSeconds":3600}]}`)
 - **CORS-Methods:** GET, HEAD — **CORS-Headers:** `Range`
@@ -84,10 +84,6 @@ Roadmap-Kopf und PR-Historie: Memory `project_website_status_verlauf.md`.
 - **Cloudflare R2 ist DSGVO-mäßig die saubere Wahl** für selbst gehostete
   Videos. Kein Cookie-Banner, eigene Custom-Domain, kein Tracker,
   Egress kostenlos. Ein Bauamt-User wird das schätzen.
-- **`window.setTimeout(..., 50)` für Cross-Route-Scroll** ist
-  pragmatisch, hat in den Reviews einen „nice but not necessary"-Tag
-  bekommen. Wenn's mal komisch wirkt, durch effect-basiertes
-  scroll-on-route-change ersetzen.
 - **Google-Suche braucht PNG-Favicons, nicht nur SVG.** Auch wenn moderne
   Browser SVG-Favicons mögen, liest der Googlebot bevorzugt PNG-Varianten
   in mehreren Größen (16/32/48/96/192). Zusätzlich muss das
