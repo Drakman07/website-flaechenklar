@@ -165,6 +165,10 @@ function ebenen(sr) {
       bescheid.style.setProperty("--bx", ((1 - mitte) * (klein - bescheid.offsetLeft)).toFixed(1) + "px");
     } else bescheid.style.setProperty("--bx", "0px");
     bescheid.style.setProperty("--bs", (0.72 + 0.28 * mitte).toFixed(3));
+    // Anheben beim Erscheinen und Absinken beim Gehen aus dem Scroll statt per CSS-Transition (die ruckelte gegen --bx/--bs)
+    const hub = reduziert ? 0 : 1 - w(s, 4.06, 4.2) * (1 - w(s, 5.0, 5.1));
+    bescheid.style.setProperty("--bhub", (30 * hub).toFixed(1) + "px");
+    bescheid.style.setProperty("--bkipp", (2 + 2 * hub).toFixed(2) + "deg");
   }
   if (bescheidZeile) bescheidZeile.classList.toggle("trifft", s > 4.62 && s < 5.0);
   bescheidWerte.forEach((el) => {

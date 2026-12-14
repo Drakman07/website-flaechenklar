@@ -185,8 +185,10 @@ a { color: inherit; }
 
 /* Bescheid-Blatt */
 /* Bescheid liegt unter der Leinwand (z 1 < 2): die Geschossplatten fliegen sichtbar über das Blatt in die Zeile */
-.bescheid { position: fixed; z-index: 1; left: calc(var(--linie, 0) * 100vw + 150px + (100vw - var(--linie, 0) * 100vw - 150px - var(--rand)) / 2); top: 41%; width: min(660px, 42vw); padding: 36px 42px 30px; background: #fbfcfd; color: var(--navy); box-shadow: 0 30px 70px rgba(0,0,0,.38), 0 4px 12px rgba(0,0,0,.2); transform: perspective(1400px) translate3d(calc(-50% + var(--bx, 0px)), calc(-50% + 30px), 0) scale(var(--bs, 1)) rotateY(var(--bdreh, -20deg)) rotateX(4deg); opacity: 0; transition: opacity .45s ease, transform .25s ease-out; pointer-events: none; font-size: 14px; line-height: 1.45; }
-.bescheid.an { opacity: 1; transform: perspective(1400px) translate3d(calc(-50% + var(--bx, 0px)), -50%, 0) scale(var(--bs, 1)) rotateY(var(--bdreh, -6deg)) rotateX(2deg); }
+.bescheid { position: fixed; z-index: 1; left: calc(var(--linie, 0) * 100vw + 150px + (100vw - var(--linie, 0) * 100vw - 150px - var(--rand)) / 2); top: 41%; width: min(660px, 42vw); padding: 36px 42px 30px; background: #fbfcfd; color: var(--navy); box-shadow: 0 30px 70px rgba(0,0,0,.38), 0 4px 12px rgba(0,0,0,.2); transform: perspective(1400px) translate3d(calc(-50% + var(--bx, 0px)), calc(-50% + var(--bhub, 30px)), 0) scale(var(--bs, 1)) rotateY(var(--bdreh, -20deg)) rotateX(var(--bkipp, 4deg)); opacity: 0; transition: opacity .45s ease; pointer-events: none; font-size: 14px; line-height: 1.45; }
+/* Lage, Größe, Drehung und Anheben setzt modell.js je Bild aus dem Scroll. Keine Transform-Transition:
+   sie startete bei jedem Bild neu, das Blatt blieb klein stehen und sprang am Ende des Wachsens nach (Ruckeln beim Einflug der Platten). */
+.bescheid.an { opacity: 1; }
 @media (min-width: 820px) {
   .bescheid h3 { font-size: 22px; }
   .bescheid table { font-size: 16.5px; }
@@ -377,7 +379,7 @@ a { color: inherit; }
   .text p { font-size: 15px; }
   .hero h1 { font-size: 46px; }
   /* unter der Linie, im dunklen Feld: das Papierband oben bleibt lesbar, das Schild „Mit FlächenKlar“ frei */
-  .bescheid { right: 18px; left: 18px; width: auto; top: calc(36vh + 44px); transform: translate3d(0, 20px, 0); font-size: 11.5px; padding: 18px; }
+  .bescheid { right: 18px; left: 18px; width: auto; top: calc(36vh + 44px); transform: translate3d(0, 20px, 0); transition: opacity .45s ease, transform .25s ease-out; font-size: 11.5px; padding: 18px; }
   .bescheid.an { transform: none; }
   .bescheid .rest { display: none; }
   .bescheid td:last-child { white-space: nowrap; padding-left: 10px; }
