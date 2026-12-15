@@ -152,6 +152,18 @@
       if (e.key === "ArrowLeft") waehle(reiter[(i - 1 + reiter.length) % reiter.length], true);
     });
   });
+  // Direktlinks auf ein Fach, z. B. flaechenklar.de/#sitzungsvorlage: Fach wählen, Ablage ins Bild
+  const anker = { funktionen: "r-funktionen", pruefbogen: "r-it", fachfragen: "r-fragen", "vom-entwickler": "r-praxis", sitzungsvorlage: "r-vorlage" };
+  const oeffneAnker = () => {
+    const r = document.getElementById(anker[location.hash.slice(1)]);
+    if (!r) return;
+    waehle(r);
+    document.getElementById("ablage").scrollIntoView({ behavior: "instant" });
+  };
+  oeffneAnker();
+  addEventListener("hashchange", oeffneAnker);
+  // modell.js verschiebt beim Laden noch die Höhe darüber (mobil rund 230 px), danach einmal nachrichten
+  addEventListener("load", () => { if (anker[location.hash.slice(1)]) document.getElementById("ablage").scrollIntoView({ behavior: "instant" }); }, { once: true });
 
   // ---------- In der Ablage: Höhenleiste und Maßkette aus
   const ablage = document.getElementById("ablage");
