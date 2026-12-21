@@ -9,6 +9,7 @@
     "preview": "npm run build && wrangler dev",
     "deploy": "npm run build && wrangler deploy",
     "typecheck": "tsc --noEmit",
+    "test": "node --test \"tests/*.test.mjs\"",
     "build-og-image": "node scripts/build-og-image.mjs",
     "build-favicons": "node scripts/build-favicons.mjs"
   },

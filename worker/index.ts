@@ -1,3 +1,11 @@
+import {
+  mitSicherheitsHeadern,
+  saubererPfad,
+  sichereUmleitung,
+  weiterleitungBleibtEigen,
+  zielAufUrsprung,
+} from "./sicherheit.ts";
+
 export interface Env {
   ASSETS: Fetcher;
 }
@@ -56,51 +64,76 @@ async function alsTeil(request: Request, res: Response): Promise<Response> {
   return new Response(daten.slice(von, bis + 1), { status: 206, headers });
 }
 
+/** Fehlerseite mit Status 404: der Resolver kennt diesen Pfad nicht (wrangler.toml). */
+function keineSeite(request: Request, env: Env, url: URL): Promise<Response> {
+  return env.ASSETS.fetch(new Request(new URL("/__keine-seite__", url), request));
+}
+
+async function antworte(request: Request, env: Env): Promise<Response> {
+  const url = new URL(request.url);
+
+  // Canonical-Redirects: HTTPS erzwingen + www. entfernen.
+  // Cloudflare hat zwar haeufig "Always Use HTTPS" aktiv und proxyt www. mit,
+  // aber ein expliziter 301 hier macht das versioniert und unabhaengig vom
+  // Dashboard-Setting. In wrangler dev (localhost, http) greift nur der www-Teil.
+  const needsHttps = url.protocol === "http:" && url.hostname !== "localhost";
+  const needsBareHost = url.hostname.toLowerCase() === `www.${CANONICAL_HOST}`;
+  if (needsHttps || needsBareHost) {
+    const target = new URL(url.toString());
+    target.protocol = "https:";
+    target.hostname = CANONICAL_HOST;
+    target.port = "";
+    // Zweite Sicherung: nur auf den kanonischen Host, sonst Fehlerseite.
+    return sichereUmleitung(target, `https://${CANONICAL_HOST}`) ?? keineSeite(request, env, url);
+  }
+
+  // Mehrfache Schrägstriche zusammenfassen: "//example.com/" wäre als Ziel einer
+  // Weiterleitung eine fremde Adresse (offene Weiterleitung, behoben 21.12.2026).
+  const path = saubererPfad(url.pathname);
+
+  // Alte Adressen, .html-Schreibweisen, mehrfache Schrägstriche und Schrägstrich
+  // am Ende dauerhaft auf die saubere Adresse (der Asset-Resolver antwortet sonst mit 307).
+  const ziel =
+    UMLEITUNGEN.get(path) ??
+    (/^\/[a-z0-9-]+\.html$/.test(path) && SEITEN.has(path.slice(1, -5))
+      ? path.slice(0, -5)
+      : path !== url.pathname
+        ? path
+        : undefined);
+  if (ziel) {
+    // Zweite Sicherung: nur auf den eigenen Ursprung, sonst Fehlerseite.
+    return sichereUmleitung(zielAufUrsprung(url, ziel), url.origin) ?? keineSeite(request, env, url);
+  }
+
+  // Die Fehlerseite selbst ist keine Seite: auch unter /404 mit Status 404.
+  if (path === "/404" || path === "/404.html") {
+    return keineSeite(request, env, url);
+  }
+
+  // Alles andere liefert der Asset-Resolver: /demo -> dist/demo.html,
+  // unbekannte Pfade -> dist/404.html mit Status 404 (wrangler.toml).
+  if (/^\/assets\/[^/]+\.mp4$/.test(path)) {
+    // Range nicht an den Resolver weiterreichen, er liefert ohnehin die ganze Datei.
+    const ohneRange = new Request(request.url, { method: request.method, headers: { Accept: "*/*" } });
+    return alsTeil(request, await env.ASSETS.fetch(ohneRange));
+  }
+  return env.ASSETS.fetch(request);
+}
+
 export default {
+  // Einzige Stelle, an der Antworten den Worker verlassen: Sicherheits-Header an jede,
+  // und keine Weiterleitung (auch nicht die des Asset-Resolvers) auf einen fremden Host.
   async fetch(request: Request, env: Env): Promise<Response> {
     const url = new URL(request.url);
-
-    // Canonical-Redirects: HTTPS erzwingen + www. entfernen.
-    // Cloudflare hat zwar haeufig "Always Use HTTPS" aktiv und proxyt www. mit,
-    // aber ein expliziter 301 hier macht das versioniert und unabhaengig vom
-    // Dashboard-Setting. In wrangler dev (localhost, http) greift nur der www-Teil.
-    const needsHttps = url.protocol === "http:" && url.hostname !== "localhost";
-    const needsBareHost = url.hostname.toLowerCase() === `www.${CANONICAL_HOST}`;
-    if (needsHttps || needsBareHost) {
-      const target = new URL(url.toString());
-      target.protocol = "https:";
-      target.hostname = CANONICAL_HOST;
-      return Response.redirect(target.toString(), 301);
+    const res = await antworte(request, env);
+    if (!weiterleitungBleibtEigen(res, url, [url.origin, `https://${CANONICAL_HOST}`])) {
+      return mitSicherheitsHeadern(
+        new Response("Nicht gefunden", {
+          status: 404,
+          headers: { "Content-Type": "text/plain; charset=utf-8" },
+        }),
+      );
     }
-
-    const path =
-      url.pathname.length > 1 ? url.pathname.replace(/\/+$/, "") : url.pathname;
-
-    // Alte Adressen, .html-Schreibweisen und Schrägstrich am Ende dauerhaft auf
-    // die saubere Adresse (der Asset-Resolver antwortet sonst mit 307).
-    const ziel =
-      UMLEITUNGEN.get(path) ??
-      (/^\/[a-z0-9-]+\.html$/.test(path) && SEITEN.has(path.slice(1, -5))
-        ? path.slice(0, -5)
-        : path !== url.pathname
-          ? path
-          : undefined);
-    if (ziel) {
-      return Response.redirect(new URL(ziel + url.search, url).toString(), 301);
-    }
-
-    // Die Fehlerseite selbst ist keine Seite: auch unter /404 mit Status 404.
-    if (path === "/404" || path === "/404.html") {
-      return env.ASSETS.fetch(new Request(new URL("/__keine-seite__", url), request));
-    }
-
-    // Alles andere liefert der Asset-Resolver: /demo -> dist/demo.html,
-    // unbekannte Pfade -> dist/404.html mit Status 404 (wrangler.toml).
-    if (/^\/assets\/[^/]+\.mp4$/.test(path)) {
-      // Range nicht an den Resolver weiterreichen, er liefert ohnehin die ganze Datei.
-      const ohneRange = new Request(request.url, { method: request.method, headers: { Accept: "*/*" } });
-      return alsTeil(request, await env.ASSETS.fetch(ohneRange));
-    }
-    return env.ASSETS.fetch(request);
+    return mitSicherheitsHeadern(res);
   },
 } satisfies ExportedHandler<Env>;

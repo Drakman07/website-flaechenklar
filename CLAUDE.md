@@ -59,6 +59,7 @@ nötig). Details in `docs/video-assets.md`.
 
 Das Projekt hat **kein Test-Framework** (Vitest o.ä.) — bewusst, weil
 statische Marketing-Site. Gate stattdessen:
+- `npm test` (seit 21.12.2026, nur für den Worker: `tests/worker.test.mjs` mit node:test, ohne Abhängigkeit; prüft Weiterleitungen auf den eigenen Host, Sicherheits-Header aus `worker/sicherheit.ts` und Range-Antworten. Läuft noch nicht in der CI.)
 - `npm run typecheck` (TS strict, `src/content` und `worker`)
 - `npm run build` (Bau-Skript bricht bei fehlender Marke oder übrigem `.html`-Link ab)
 - Playwright-Proben aus `scrollcraft/builds/flaechenklar-split/lab/` gegen `npm run dev` (Wrangler, Port 8787), darunter `uebernahme.cjs`; für die Startseite „Modell im Split“ (Dezember 2026) `scrollcraft/builds/flaechenklar-modell-split/lab/` mit `uebernahme.cjs`, `pruefen.cjs` und `gegencheck.cjs funktion`, jeweils mit `BASIS=http://localhost:8787/`
