@@ -5,7 +5,7 @@ VTT-Untertitel fehlen beim Tutorial bewusst (die alten Kapitel-VTTs passen nicht
 ## Projekt-Kurzbeschreibung
 
 Marketing-Website für **FlächenKlar** (das Aufmaß-Tool für bayerische
-Bauämter, lebt im Schwester-Repo `Geschossflächenberechnung Tool`). Diese
+Bauämter, lebt im Schwester-Ordner `../tool`). Diese
 Website ist die Sales-Frontline: erklärt das Tool, fängt Interessenten ab,
 führt zur Demo-Anfrage.
 
