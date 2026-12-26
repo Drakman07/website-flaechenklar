@@ -14,7 +14,7 @@ führt zur Demo-Anfrage.
 
 ## Architektur-Eckpunkte
 
-- **Seit 09.11.2026 statisch:** Seiten in `seite/`, gebaut von `scripts/baue-seite.mjs` nach `dist/` (Details: `README.md`). Die React-/Vite-/Tailwind-Seite liegt im Tag `react-letzter-stand`. Entwurf, Abnahme und Playwright-Proben: `scrollcraft/builds/flaechenklar-split/` (`PLAN-uebernahme.md`, `lab/`, Aufruf mit `BASIS=http://localhost:8787/`).
+- **Seit 09.11.2026 statisch:** Seiten in `seite/`, gebaut von `scripts/baue-seite.mjs` nach `dist/` (Details: `README.md`). Die React-/Vite-/Tailwind-Seite liegt im Tag `react-letzter-stand`. Entwurf, Abnahme und Playwright-Proben: `../../scrollcraft/builds/flaechenklar-split/` (`PLAN-uebernahme.md`, `lab/`, Aufruf mit `BASIS=http://localhost:8787/`).
 - **Datenquellen:** `src/content/versionen.ts` (schreibt das Release-Werkzeug des Programms, Pfad nicht ändern) und `src/content/preise.ts`. Feste Versions- oder Preisangaben in `seite/` nicht von Hand pflegen, das Bau-Skript überschreibt sie.
 - **Routing:** saubere Adressen über den Asset-Resolver (`/demo` -> `dist/demo.html`), `not_found_handling = "404-page"`; Weiterleitungen im Worker.
 - **Animationen** respektieren `prefers-reduced-motion`; Schatten bewusst zurückhaltend (Bauamts-Tonalität).
@@ -62,7 +62,7 @@ statische Marketing-Site. Gate stattdessen:
 - `npm test` (seit 21.12.2026, nur für den Worker: `tests/worker.test.mjs` mit node:test, ohne Abhängigkeit; prüft Weiterleitungen auf den eigenen Host, Sicherheits-Header aus `worker/sicherheit.ts` und Range-Antworten. Läuft noch nicht in der CI.)
 - `npm run typecheck` (TS strict, `src/content` und `worker`)
 - `npm run build` (Bau-Skript bricht bei fehlender Marke oder übrigem `.html`-Link ab)
-- Playwright-Proben aus `scrollcraft/builds/flaechenklar-split/lab/` gegen `npm run dev` (Wrangler, Port 8787), darunter `uebernahme.cjs`; für die Startseite „Modell im Split“ (Dezember 2026) `scrollcraft/builds/flaechenklar-modell-split/lab/` mit `uebernahme.cjs`, `pruefen.cjs` und `gegencheck.cjs funktion`, jeweils mit `BASIS=http://localhost:8787/`
+- Playwright-Proben aus `../../scrollcraft/builds/flaechenklar-split/lab/` gegen `npm run dev` (Wrangler, Port 8787), darunter `uebernahme.cjs`; für die Startseite „Modell im Split“ (Dezember 2026) `../../scrollcraft/builds/flaechenklar-modell-split/lab/` mit `uebernahme.cjs`, `pruefen.cjs` und `gegencheck.cjs funktion`, jeweils mit `BASIS=http://localhost:8787/`
 - Auf Live: PowerShell `Invoke-WebRequest`-basierter Bundle-Check ob
   Asset-URLs im JS auftauchen
 
