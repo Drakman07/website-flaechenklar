@@ -63,8 +63,7 @@ statische Marketing-Site. Gate stattdessen:
 - `npm run typecheck` (TS strict, `src/content` und `worker`)
 - `npm run build` (Bau-Skript bricht bei fehlender Marke oder übrigem `.html`-Link ab)
 - Playwright-Proben aus `../../scrollcraft/builds/flaechenklar-split/lab/` gegen `npm run dev` (Wrangler, Port 8787), darunter `uebernahme.cjs`; für die Startseite „Modell im Split“ (Dezember 2026) `../../scrollcraft/builds/flaechenklar-modell-split/lab/` mit `uebernahme.cjs`, `pruefen.cjs` und `gegencheck.cjs funktion`, jeweils mit `BASIS=http://localhost:8787/`
-- Auf Live: PowerShell `Invoke-WebRequest`-basierter Bundle-Check ob
-  Asset-URLs im JS auftauchen
+- Auf Live (nach dem Deploy): die geänderte Seite mit `curl -s https://flaechenklar.de/<seite>` abrufen und nachsehen, ob der neue Text oder die neue Asset-Adresse im HTML steht. Ein JS-Bundle gibt es seit dem Umbau auf statische Seiten nicht mehr.
 
 ### Verhältnis zum Prüf-Gate des Hauptordners
 
@@ -96,13 +95,6 @@ Roadmap-Kopf und PR-Historie: Memory `project_website_status_verlauf.md`.
   bestätigt dann im Chat („gemergt") — erst dann lokalen Branch löschen.
   Vorzeitiges `git branch -d` schlägt als „not yet merged to HEAD" fehl,
   wenn der Merge auf GitHub noch nicht abgeschlossen ist.
-- **Worktree-Workflow + Dubious-Ownership auf F:.** Das Repo liegt auf
-  einem Laufwerk ohne Filesystem-Ownership (NTFS auf externer Platte),
-  daher refused git Operations im Worktree mit „dubious ownership".
-  Workaround pro Befehl: `git -c safe.directory='<path>' ...` (modifiziert
-  globale Config nicht). `gh`-Befehle stolpern genauso → `--repo
-  <owner>/<name>` explizit angeben, dann kann gh die Repo-Detection
-  überspringen.
 - **PRs erst als fertig melden, wenn alle Commits in der Branch sind.**
   Folgen noch Commits, die PR als Draft führen und erst danach auf
   „ready for review“ stellen; sonst merged Alexander womöglich einen
