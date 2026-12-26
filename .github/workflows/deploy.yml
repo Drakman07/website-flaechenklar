@@ -25,6 +25,9 @@ jobs:
       - name: Typecheck
         run: npm run typecheck
 
+      - name: Worker-Tests
+        run: npm test
+
       - name: Build
         run: npm run build
 
