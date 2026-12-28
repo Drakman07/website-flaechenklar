@@ -9,7 +9,7 @@
   const stichtag = (iso) => { const t = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso || ""); return t ? new Date(+t[1], +t[2] - 1, +t[3]) : new Date(0); };
   const liste = D.preislisten.filter((l) => !l.gueltigAb || heute >= stichtag(l.gueltigAb)).pop();
   const steuer = liste.preiseSind === "brutto"
-    ? "Endpreise einschließlich " + liste.umsatzsteuerProzent + " % USt."
+    ? "Preisliste ab 01.01.2027: Endpreise einschließlich " + liste.umsatzsteuerProzent + " % USt."
     : "Als Kleinunternehmer nach § 19 UStG weise ich für Leistungen bis 31.12.2026 keine Umsatzsteuer aus. Ab 01.01.2027 bin ich umsatzsteuerpflichtig: Bei Vertragsschluss ab dem 10.12.2026 beginnt die Wartung am 01.01. des Folgejahres und wird nach der dann gültigen Preisliste einschließlich 19 % USt berechnet.";
   const klassen = document.getElementById("klassen");
   const preis = document.getElementById("preis");
@@ -21,7 +21,7 @@
   const klasseText = (p) => p.einwohner.replace(/\s*[–-]\s*/, " bis ");
   const vSteuer = liste.preiseSind === "brutto" ? "einschließlich " + liste.umsatzsteuerProzent + " % USt" : "netto";
   document.getElementById("v-fussnote").textContent = liste.preiseSind === "brutto"
-    ? "Alle Beträge sind Endpreise einschließlich " + liste.umsatzsteuerProzent + " % USt." : steuer;
+    ? "Preisliste ab 01.01.2027. Alle Beträge sind Endpreise einschließlich " + liste.umsatzsteuerProzent + " % USt." : steuer;
   // Preiswähler im Schluss und Sitzungsvorlage zeigen dieselbe Klasse (wie auf der Live-Seite)
   const zeige = (i) => {
     const p = liste.stufen[i];

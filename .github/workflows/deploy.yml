@@ -4,10 +4,6 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
-  # Preisliste mit Stichtag: am 01.01. um 00:10 UTC (01:10 Uhr hier) neu bauen,
-  # damit JSON-LD und Vorrender die neue Liste tragen (Baudatum = Laufdatum).
-  schedule:
-    - cron: "10 0 1 1 *"
 
 permissions:
   contents: read

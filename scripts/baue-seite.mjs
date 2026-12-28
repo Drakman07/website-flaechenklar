@@ -170,7 +170,7 @@ function jsonLd(html, beschreibung) {
         offerCount: String(mitPreis.length),
         description:
           "Einmalkauf gestaffelt nach Einwohnerklasse der Kommune, über 30.000 Einwohner auf Anfrage." +
-          (bauListe.preiseSind === "brutto" ? " Endpreise einschließlich " + bauListe.umsatzsteuerProzent + " % USt." : ""),
+          (bauListe.preiseSind === "brutto" ? " Preisliste ab 01.01.2027, Endpreise einschließlich " + bauListe.umsatzsteuerProzent + " % USt." : ""),
       },
     },
     {

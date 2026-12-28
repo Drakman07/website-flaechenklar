@@ -3,7 +3,7 @@
  * Datei beim Bauen und schreibt Preiswähler (Startseite) und JSON-LD-Angebot.
  * Seit der statischen Seite (09.11.2026) ohne Icons, sonst unverändert.
  * Seit 11.12.2026 zwei Listen: 2026 netto (Kleinunternehmer), ab 01.01.2027
- * Endpreise einschließlich USt. Beide stehen in der Seite, das Skript im
+ * Endpreise einschließlich USt, auf der Website schon seit 28.12.2026 gezeigt. Beide stehen in der Seite, das Skript im
  * Browser wählt nach dem Datum; der Bau wählt für JSON-LD nach Baudatum.
  * Werte aus tool/docs/geschaeft/shared/konditionen.json (preislisten),
  * Wartung wie wartung_betrag in akquise-skill-source/scripts/konditionen.py.
@@ -47,7 +47,7 @@ export type PreislisteNetto = {
  * Bruttobasis, auf den nächsten darstellbaren Betrag in 5-€-Schritten.
  */
 export type PreislisteBrutto = {
-  /** Erster Gültigkeitstag als ISO-Datum, gilt ab 00:00 Ortszeit. */
+  /** Erster Tag der Anzeige auf der Website als ISO-Datum, ab 00:00 Ortszeit. */
   gueltigAb: string;
   preiseSind: "brutto";
   umsatzsteuerProzent: number;
@@ -118,7 +118,8 @@ export const preislisten: readonly Preisliste[] = [
     ],
   },
   {
-    gueltigAb: "2027-01-01",
+    // Preisliste ab 01.01.2027, auf der Website seit 28.12.2026 gezeigt (Entscheidung Alexander).
+    gueltigAb: "2026-12-28",
     preiseSind: "brutto",
     umsatzsteuerProzent: 19,
     stufen: [
