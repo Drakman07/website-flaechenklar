@@ -89,9 +89,9 @@
 <div class="etikett etikett--ki" data-anker="ki5" aria-hidden="true"><span><b data-kante="5">0,00</b></span></div>
 <div class="etikett etikett--ecke" data-anker="kiecke" aria-hidden="true"><span><i class="ecke__offen">Ecke unsicher</i><i class="ecke__ok">Ecke geprüft</i></span></div>
 <!-- Datenschutz-Szene: Beschriftungen als Text, Inhalt wie das Schema der Live-Seite -->
-<div class="etikett etikett--teal" data-anker="rechner"><span>Ihr Rechner <small>Bauherrendaten bleiben hier, Sicherung alle 30 s im Browser</small></span></div>
+<div class="etikett etikett--teal" data-anker="rechner"><span>Ihr Rechner <small>Projektdatei bleibt hier, Sicherung alle 30 s im Browser</small></span></div>
 <div class="etikett etikett--leise" data-anker="abruf"><span>Update-Prüfung, Lizenz-Hash <small>passiver Abruf öffentlicher Dateien</small></span></div>
-<div class="etikett etikett--leise" data-anker="wolke"><span>Cloud <small>keine Verbindung</small></span></div>
+<div class="etikett etikett--leise" data-anker="wolke"><span>Cloud <small>nur mit KI-Zusatzmodul</small></span></div>
 
 <!-- Bescheid-Entwurf (fiktive Beispieldaten, Werte laufen aus dem Modell ein) -->
 <aside class="bescheid" id="bescheid" aria-label="Beispiel Bescheid-Entwurf">
@@ -109,7 +109,7 @@
 
 <!-- Schema Datensicherheit, übernommen von der Live-Seite (Abrufe und Zeitpunkte dort aus der Quelle belegt) -->
 <aside class="sicher-karte" id="sicher" aria-label="Schema Datensicherheit">
-  <svg class="sicher" viewBox="-30 0 230 90" aria-label="Schema: Ihr Rechner mit den Bauherrendaten und der Sicherung alle 30 Sekunden im Browser. Nur zwei kurze Abrufe kommen herein: die Update-Prüfung beim Start und auf Klick im Menü Hilfe, der Lizenz-Hash beim Start. Je ein kurzer Abruf, keine Projektdaten, keine Dauerverbindung. Keine Verbindung zu einer Cloud.">
+  <svg class="sicher" viewBox="-30 0 230 90" aria-label="Schema: Ihr Rechner mit den Bauherrendaten und der Sicherung alle 30 Sekunden im Browser. Ohne KI-Zusatzmodul kommen nur zwei kurze Abrufe herein: die Update-Prüfung beim Start und auf Klick im Menü Hilfe, der Lizenz-Hash beim Start. Je ein kurzer Abruf, keine Projektdaten, keine Dauerverbindung. Ohne KI-Zusatzmodul keine Verbindung zu einer Cloud.">
               <path id="s-grenze" d="M66 8H134Q142 8 142 16V74Q142 82 134 82H66Q58 82 58 74V16Q58 8 66 8Z" fill="#1EA596" fill-opacity="0.06" stroke="#1EA596" stroke-width="1.2" pathLength="1" stroke-dasharray="1" stroke-dashoffset="1"/>
               <text class="sicher__titel" x="100" y="18" text-anchor="middle">Ihr Rechner</text>
               <path d="M78 25H122V54H78Z M94 54L92 61H108L106 54" fill="none" stroke="#FFFFFF" stroke-opacity="0.55" stroke-width="1" stroke-linejoin="round"/>
@@ -134,7 +134,7 @@
               <text x="172" y="54" text-anchor="middle">Cloud</text>
               <path id="s-strich" d="M150 47L195 19" stroke="#5CCFC2" stroke-width="1.4" stroke-linecap="round" pathLength="1" stroke-dasharray="1" stroke-dashoffset="1"/>
             </svg>
-  <p class="sicher-karte__zeile">Nur zwei passive Abrufe öffentlicher Dateien: Update-Prüfung und Lizenz-Hash. Sicherung alle 30 Sekunden im Browser.</p>
+  <p class="sicher-karte__zeile">Ohne KI-Zusatzmodul nur zwei passive Abrufe öffentlicher Dateien: Update-Prüfung und Lizenz-Hash. Sicherung alle 30 Sekunden im Browser.</p>
 </aside>
 
 <main class="welt" id="welt">
@@ -244,9 +244,9 @@
     </div>
     <div class="fenster" data-ein="0.14">
       <div class="text">
-        <h2>Bauherrendaten verlassen nie den Rechner.</h2>
-        <p>Kein Cloud-Service. Kein Account. Kein Tracking. Start per Doppelklick, lokal oder vom Netzlaufwerk, ohne Admin-Rechte.</p>
-        <p class="klein">Nur zwei passive Abrufe öffentlicher Dateien: je ein kurzer Abruf, keine Projektdaten, keine Dauerverbindung.</p>
+        <h2>Gemessen wird auf Ihrem Rechner.</h2>
+        <p>Kein Account. Kein Tracking. Start per Doppelklick, lokal oder vom Netzlaufwerk, ohne Admin-Rechte. Die Projektdatei bleibt bei Ihnen.</p>
+        <p class="klein">Ohne KI-Zusatzmodul nur zwei passive Abrufe öffentlicher Dateien, ohne Projektdaten, ohne Dauerverbindung. Mit dem Modul geht auf Anforderung ein Plan-Ausschnitt an den KI-Dienst, sonst nichts.</p>
       </div>
     </div>
   </section>
@@ -334,9 +334,9 @@
     <table class="pruefbogen">
       <tr><th scope="row">Muss etwas installiert werden?</th><td class="kurz">Nein</td><td>Start per Doppelklick, lokal oder vom Netzlaufwerk. Ohne Admin-Rechte, ohne Server-Komponente.</td></tr>
       <tr><th scope="row">Läuft es auf unseren Rechnern?</th><td class="kurz">Ja</td><td>Aktuelle Versionen von Microsoft Edge, Google Chrome und Mozilla Firefox, unter Windows, macOS und Linux. Internet Explorer wird nicht unterstützt.</td></tr>
-      <tr><th scope="row">Gehen Bauantragsdaten ins Netz?</th><td class="kurz">Nein</td><td>Keine Cloud-Aufrufe, keine Cookies, kein Tracking. Bauantragsdaten verlassen den Rechner nicht.</td></tr>
-      <tr><th scope="row">Welche Verbindungen baut es auf?</th><td class="kurz">Zwei Abrufe</td><td>Je ein kurzer Abruf öffentlicher statischer Dateien, ohne Projektdaten, keine Dauerverbindung: die Update-Prüfung bei jedem Start über die Startdatei und auf Klick im Menü Hilfe, der Lizenz-Hash beim Start.</td></tr>
-      <tr><th scope="row">Was steht in der Freischaltliste?</th><td class="kurz">Nur Hashes</td><td>SHA256-Hashes. Aus einem Hash lässt sich die Kunden-ID nicht rekonstruieren.</td></tr>
+      <tr><th scope="row">Gehen Bauantragsdaten ins Netz?</th><td class="kurz">Ohne KI: Nein</td><td>Ohne KI-Zusatzmodul keine Cloud-Aufrufe, keine Cookies, kein Tracking. Mit dem Modul geht auf Anforderung nur der Plan-Ausschnitt an den KI-Dienst. Vor dem ersten Senden zeigt ein Fenster genau dieses Bild. Der Dienst speichert keine Bilder.</td></tr>
+      <tr><th scope="row">Welche Verbindungen baut es auf?</th><td class="kurz">Zwei Abrufe</td><td>Je ein kurzer Abruf öffentlicher statischer Dateien, ohne Projektdaten, keine Dauerverbindung: die Update-Prüfung bei jedem Start über die Startdatei und auf Klick im Menü Hilfe, der Lizenz-Hash beim Start. Mit dem KI-Zusatzmodul dazu die Anfrage an den KI-Dienst, nur wenn Sie einen Vorschlag anfordern.</td></tr>
+      <tr><th scope="row">Was steht in der Freischaltliste?</th><td class="kurz">Nur Hashes</td><td>SHA256-Hashes der Kunden-IDs, keine Namen und keine Projektdaten.</td></tr>
       <tr><th scope="row">Wo liegen die Projekte?</th><td class="kurz">Bei Ihnen</td><td>Als .gfproj-Datei, dort, wo Sie entscheiden: Aktenlaufwerk, Netzlaufwerk, lokaler Ordner.</td></tr>
       <tr><th scope="row">Was passiert bei einem Absturz?</th><td class="kurz">Gesichert</td><td>Alle 30 Sekunden ein Zwischenstand im Browser auf diesem Rechner. Beim nächsten Start bietet FlächenKlar den letzten Stand an.</td></tr>
     </table>
