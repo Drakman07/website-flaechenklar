@@ -282,6 +282,24 @@ a { color: inherit; }
 .ablage__kopf { display: flex; justify-content: space-between; align-items: end; gap: 32px; flex-wrap: wrap; max-width: 1240px; margin: 0 auto 36px; }
 .ablage__kopf h2 { font-size: clamp(34px, 4vw, 58px); line-height: 1; }
 .ablage__kopf p { max-width: 34rem; color: rgba(15,45,90,.75); }
+/* Preistabelle: steht fertig im HTML (Bau-Skript, aus preise.ts), damit auch Leser ohne Skript alle Klassen sehen. */
+.preisliste table { width: 100%; border-collapse: collapse; font-size: 15px; }
+.preisliste th, .preisliste td { padding: 11px 0 11px 20px; border-top: 1px solid rgba(15,45,90,.13); text-align: right; vertical-align: baseline; }
+.preisliste thead th { font-weight: 600; font-size: 13.5px; line-height: 1.35; color: rgba(15,45,90,.75); }
+.preisliste tr > :first-child { padding-left: 0; text-align: left; }
+.preisliste tbody th { font-weight: 600; }
+.preisliste tbody td { font: 600 15px var(--mono); white-space: nowrap; }
+.preisliste tbody td[colspan] { font: 400 15px var(--text); }
+.fragen .preisliste p { padding: 14px 0 20px; font-size: 14px; }
+@media (max-width: 819px) {
+  .preisliste thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .preisliste table, .preisliste tbody, .preisliste tr, .preisliste tbody th { display: block; }
+  .preisliste tr { padding: 12px 0; border-top: 1px solid rgba(15,45,90,.13); }
+  .preisliste tbody th { padding: 0 0 4px; border: 0; }
+  .preisliste tbody td { display: flex; justify-content: space-between; gap: 16px; padding: 4px 0; border: 0; }
+  .preisliste tbody td::before { content: attr(data-titel); font: 400 14px var(--text); color: rgba(15,45,90,.75); }
+  .preisliste tbody td[colspan]::before { content: none; }
+}
 .register { display: flex; gap: 2px; max-width: 1240px; margin: 0 auto; border-bottom: 2px solid var(--navy); overflow-x: auto; }
 .register button { flex: none; min-height: 48px; padding: 0 20px; background: #e3e8ef; color: var(--navy); border: 0; font: 600 15px var(--text); cursor: pointer; border-radius: 6px 6px 0 0; }
 .register button[aria-selected="true"] { background: var(--navy); color: var(--weiss); }

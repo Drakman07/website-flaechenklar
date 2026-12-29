@@ -134,15 +134,54 @@ function listenStand(html, datei) {
   );
 }
 
+// Alle Einwohnerklassen der Liste zum Baudatum als fertige Tabelle: Der Preiswähler entsteht erst im Browser,
+// Suchmaschinen und KI-Dienste lesen oft nur das ausgelieferte HTML.
+const preisSpalten = [
+  ["Aufmaßmodul, einmalig", "einmalig"],
+  ["Bescheidmodul dazu, einmalig", "bescheidModul"],
+  ["Wartung je Jahr, nur Aufmaßmodul", "wartung"],
+  ["Wartung je Jahr, mit Bescheidmodul", "wartungMitModul"],
+];
+const preisTabelle =
+  "    <table>\n      <thead><tr><th scope=\"col\">Einwohner der Kommune</th>" +
+  preisSpalten.map(([titel]) => '<th scope="col">' + esc(titel) + "</th>").join("") +
+  "</tr></thead>\n      <tbody>\n" +
+  bauListe.stufen
+    .map(
+      (p) =>
+        '        <tr><th scope="row">' + esc(p.einwohner.replace(/\s*[–-]\s*/, " bis ")) + "</th>" +
+        (p.aufAnfrage
+          ? '<td colspan="' + preisSpalten.length + '">Preis auf Anfrage</td>'
+          : preisSpalten.map(([titel, feld]) => '<td data-titel="' + esc(titel) + '">' + esc(p[feld]) + "</td>").join("")) +
+        "</tr>",
+    )
+    .join("\n") +
+  "\n      </tbody>\n    </table>\n    <p>" +
+  (bauListe.preiseSind === "brutto"
+    ? "Preisliste ab 01.01.2027, Endpreise einschließlich " + bauListe.umsatzsteuerProzent + "\u00a0%\u00a0USt. "
+    : "Preise netto. ") +
+  "Die Pflege ist im Kalenderjahr des Vertragsschlusses inklusive, die Wartung beginnt am 01.01. des Folgejahres.</p>";
+
+// Dieselben Preise als Fließtext für die FAQ im JSON-LD (die Tabelle ohne Tags wäre eine Zahlenreihe ohne Zuordnung).
+const preisAntwort =
+  bauListe.stufen
+    .map((p) => {
+      const klasse = p.einwohner.replace(/\s*[–-]\s*/, " bis ") + " Einwohner: ";
+      return klasse + (p.aufAnfrage ? "Preis auf Anfrage." : preisSpalten.map(([titel, feld]) => titel + " " + p[feld]).join("; ") + ".");
+    })
+    .join(" ") +
+  " " +
+  textOhneTags(preisTabelle.slice(preisTabelle.indexOf("<p>")));
+
 function textOhneTags(html) {
   return html.replace(/<[^>]+>/g, "").replace(/\s+/g, " ").replace(/&nbsp;/g, " ").replace(/&amp;/g, "&").trim();
 }
 
 function jsonLd(html, beschreibung) {
-  const faq = [...html.matchAll(/<details[^>]*>\s*<summary>([\s\S]*?)<\/summary>([\s\S]*?)<\/details>/g)].map((m) => ({
+  const faq = [...html.matchAll(/<details([^>]*)>\s*<summary>([\s\S]*?)<\/summary>([\s\S]*?)<\/details>/g)].map((m) => ({
     "@type": "Question",
-    name: textOhneTags(m[1]),
-    acceptedAnswer: { "@type": "Answer", text: textOhneTags(m[2]) },
+    name: textOhneTags(m[2]),
+    acceptedAnswer: { "@type": "Answer", text: m[1].includes("preisliste") ? preisAntwort : textOhneTags(m[3]) },
   }));
   if (!faq.length) abbruch("index.html: keine FAQ (<details>) für das JSON-LD gefunden");
   const zahlen = mitPreis.map((p) => p.einmaligNumeric);
@@ -245,6 +284,7 @@ for (const name of SEITEN) {
   }
   if (name === "tutorial") html = marke(html, "tutorial.html", "NEU", neuBlock);
   if (name === "index") {
+    html = marke(html, "index.html", "PREISTABELLE", preisTabelle);
     // Ohne Skript gilt der Stand zum Baudatum; start.js setzt beides aus assets/daten.js neu.
     html = genau(html, "index.html", /(<span id="version">)[^<]*(<\/span>)/, "$1Version " + aktuell.version + " vom " + aktuell.datum + "$2", "Fußzeile mit Version (span#version)");
     html = genau(html, "index.html", /(<span data-v="steuer">)[^<]*(<\/span>)/g, "$1" + steuerText(bauListe) + "$2", "Steuerangabe (data-v=steuer)");

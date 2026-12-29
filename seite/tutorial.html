@@ -75,7 +75,21 @@
           <p class="kino__jetzt" aria-live="polite"><span class="marke" id="jetzt-nr"></span><strong id="jetzt-titel"></strong></p>
           <p class="kino__hinweis" id="film-hinweis" role="status" hidden>Das Video startet nicht? Manche Behördennetze sperren Videodateien. Bitten Sie Ihre IT, videos.flaechenklar.de freizugeben, oder sehen Sie das Tutorial auf einem anderen Gerät an.</p>
         </div>
-        <ol class="kapitel" id="kapitel" aria-label="13 Kapitel"></ol>
+        <ol class="kapitel" id="kapitel" aria-label="13 Kapitel">
+          <li><button type="button" data-stand="4"><span class="kapitel__nr">01</span><span>Einstieg &amp; Installation</span><span class="kapitel__dauer" aria-label="Dauer 2 Minuten 32 Sekunden">2:32</span></button></li>
+          <li><button type="button" data-stand="5"><span class="kapitel__nr">02</span><span>Bauantrags-PDF importieren</span><span class="kapitel__dauer" aria-label="Dauer 2 Minuten 28 Sekunden">2:28</span></button></li>
+          <li><button type="button" data-stand="4"><span class="kapitel__nr">03</span><span>Projektdaten erfassen</span><span class="kapitel__dauer" aria-label="Dauer 1 Minuten 45 Sekunden">1:45</span></button></li>
+          <li><button type="button" data-stand="5"><span class="kapitel__nr">04</span><span>Geschoss &amp; Ausschnitt anlegen</span><span class="kapitel__dauer" aria-label="Dauer 2 Minuten 09 Sekunden">2:09</span></button></li>
+          <li><button type="button" data-stand="5"><span class="kapitel__nr">05</span><span>Maßstab messen</span><span class="kapitel__dauer" aria-label="Dauer 2 Minuten 44 Sekunden">2:44</span></button></li>
+          <li><button type="button" data-stand="4"><span class="kapitel__nr">06</span><span>Foto statt PDF</span><span class="kapitel__dauer" aria-label="Dauer 8 Minuten 30 Sekunden">8:30</span></button></li>
+          <li><button type="button" data-stand="5"><span class="kapitel__nr">07</span><span>Flächen zeichnen</span><span class="kapitel__dauer" aria-label="Dauer 9 Minuten 33 Sekunden">9:33</span></button></li>
+          <li><button type="button" data-stand="4"><span class="kapitel__nr">08</span><span>Vollgeschoss-Beurteilung</span><span class="kapitel__dauer" aria-label="Dauer 6 Minuten 14 Sekunden">6:14</span></button></li>
+          <li><button type="button" data-stand="4"><span class="kapitel__nr">09</span><span>Aufmaßprotokoll exportieren</span><span class="kapitel__dauer" aria-label="Dauer 4 Minuten 21 Sekunden">4:21</span></button></li>
+          <li><button type="button" data-stand="4"><span class="kapitel__nr">10</span><span>Datenexport RIWA</span><span class="kapitel__dauer" aria-label="Dauer 0 Minuten 41 Sekunden">0:41</span></button></li>
+          <li><button type="button" data-stand="5"><span class="kapitel__nr">11</span><span>Bescheid-Stammdaten einrichten</span><span class="kapitel__dauer" aria-label="Dauer 5 Minuten 24 Sekunden">5:24</span></button></li>
+          <li><button type="button" data-stand="5"><span class="kapitel__nr">12</span><span>Beitragsbescheid erstellen</span><span class="kapitel__dauer" aria-label="Dauer 9 Minuten 58 Sekunden">9:58</span></button></li>
+          <li><button type="button" data-stand="4"><span class="kapitel__nr">13</span><span>Speichern, Updates, Hilfe &amp; Schlusswort</span><span class="kapitel__dauer" aria-label="Dauer 4 Minuten 35 Sekunden">4:35</span></button></li>
+        </ol>
       </div>
     </section>
 
@@ -125,41 +139,19 @@
 
 <script>
 (function () {
-  // Kapitel und Cache-Schlüssel wie src/pages/Tutorial.tsx der Website (Stand v1.4, 26.07.2026).
+  // Die Kapitel stehen fertig in der Liste oben (auch ohne Skript lesbar); data-stand ist der Cache-Schlüssel der Videodatei.
   // Dauer per ffprobe aus den Dateien auf videos.flaechenklar.de gemessen (08.11.2026), gerundet auf Sekunden; zusammen 3.656 s.
   var R2 = 'https://videos.flaechenklar.de/tutorial-kapitel-';
-  var KAPITEL = [
-    ['Einstieg & Installation', 4, '2:32'],
-    ['Bauantrags-PDF importieren', 5, '2:28'],
-    ['Projektdaten erfassen', 4, '1:45'],
-    ['Geschoss & Ausschnitt anlegen', 5, '2:09'],
-    ['Maßstab messen', 5, '2:44'],
-    ['Foto statt PDF', 4, '8:30'],
-    ['Flächen zeichnen', 5, '9:33'],
-    ['Vollgeschoss-Beurteilung', 4, '6:14'],
-    ['Aufmaßprotokoll exportieren', 4, '4:21'],
-    ['Datenexport RIWA', 4, '0:41'],
-    ['Bescheid-Stammdaten einrichten', 5, '5:24'],
-    ['Beitragsbescheid erstellen', 5, '9:58'],
-    ['Speichern, Updates, Hilfe & Schlusswort', 4, '4:35']
-  ];
   var film = document.getElementById('film');
   var liste = document.getElementById('kapitel');
   var nr = document.getElementById('jetzt-nr');
   var titel = document.getElementById('jetzt-titel');
   var aktiv = 0;
 
-  KAPITEL.forEach(function (k, i) {
-    var li = document.createElement('li');
-    var b = document.createElement('button');
-    b.type = 'button';
-    b.innerHTML = '<span class="kapitel__nr">' + String(i + 1).padStart(2, '0') + '</span><span></span><span class="kapitel__dauer"></span>';
-    b.children[1].textContent = k[0];
-    b.children[2].textContent = k[2];
-    b.children[2].setAttribute('aria-label', 'Dauer ' + k[2].replace(':', ' Minuten ') + ' Sekunden');
+  // Je Kapitel: Titel und Cache-Schlüssel aus der Liste.
+  var KAPITEL = Array.prototype.map.call(liste.querySelectorAll('button'), function (b, i) {
     b.addEventListener('click', function () { waehle(i, true); });
-    li.appendChild(b);
-    liste.appendChild(li);
+    return [b.children[1].textContent, b.getAttribute('data-stand')];
   });
 
   function waehle(i, abspielen) {
