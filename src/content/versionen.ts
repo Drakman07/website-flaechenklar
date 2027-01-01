@@ -45,6 +45,61 @@ export const versionen: readonly Version[] = [
   // Im Internet erscheinen aber nur Einträge mit oeffentlich !== false.
   // Eilpatches bekommen `oeffentlich: false` (siehe 1.2.1).
   {
+    version: "1.7.0",
+    datum: "01.01.2027",
+    iso: "2027-01-01",
+    punkte: [
+      {
+        titel: "KI-Konturvorschlag als Zusatzmodul",
+        text: "Eine KI schlägt für einen Plan-Ausschnitt die Außenkontur des Gebäudes vor. Die KI rechnet keine Fläche; die Fläche rechnet FlächenKlar wie bei jeder von Hand gezeichneten Fläche aus dem Maßstab des Plan-Ausschnitts. Hat der Ausschnitt noch keinen Maßstab, schlägt die KI ihn mit vor: Sie liest Maßlinien aus dem Plan, und FlächenKlar rechnet daraus den Maßstab, aber nur, wenn mindestens vier Maße auf 1 % übereinstimmen, sie die große Mehrheit der gelesenen Maße bilden und waagrechte wie senkrechte dabei sind. Gesetzt wird er erst mit Ihrem Klick; der Knopf heißt dann etwa „Übernehmen und Maßstab 1:100 setzen“. Solange der Vorschlag offen ist, sind die benutzten Maßlinien im Plan eingezeichnet. Einen vorhandenen Maßstab ändert FlächenKlar nie. Ein Vorschlag zählt in keiner Summe mit, bis Sie ihn geprüft und ausdrücklich übernommen haben. Garagen, Carports und überdachte Terrassen schlägt die KI getrennt vor; ob sie mitzählen, entscheiden Sie nach Ihrer Satzung. Zu jeder Kante liest die KI das gedruckte Maß aus dem Plan mit, und FlächenKlar vergleicht es mit der Länge der vorgeschlagenen Kante und setzt die Kante auf das Plan-Maß, wenn beide zusammenpassen. Gesendet wird nur das Bild des Plan-Ausschnitts; vor dem ersten Senden zeigt ein Fenster genau dieses Bild. Das Modul erscheint nur, wenn Ihre Gemeinde die Vereinbarung KI-Modul geschlossen hat und es für Ihre Lizenz freigeschaltet ist. Ohne das Modul zeigt FlächenKlar nichts davon an und stellt keine Verbindung zu einem KI-Dienst her. Einzelheiten stehen im Benutzerhandbuch, Kapitel 17.",
+      },
+      {
+        titel: "Ecken an fertigen Flächen löschen und einfügen",
+        text: "Hat eine Fläche eine Ecke zu viel oder zu wenig, korrigieren Sie das jetzt, ohne die Fläche neu zu zeichnen. Ecke löschen: den Eckpunkt der aktiven Fläche anklicken, ohne zu ziehen; er wird orange markiert, die Taste Entf löscht ihn, und die Fläche wird neu berechnet. Eine Fläche behält mindestens drei Ecken. Ecke einfügen: das Maß-Schild der Kante anklicken und im Kanten-Editor „Ecke in der Mitte einfügen“ wählen; die neue Ecke liegt in der Kantenmitte, ziehen Sie sie an die richtige Stelle. Ein bloßer Klick auf eine Ecke ändert nichts mehr an der Fläche und verwirft keine manuelle Flächenkorrektur. Einzelheiten stehen im Benutzerhandbuch, Abschnitt 8.1.",
+      },
+      {
+        titel: "Escape gilt zuerst dem offenen Fenster",
+        text: "Stand ein Fenster über einem eingeblendeten Maßstab-Vorschlag, verwarf die Escape-Taste bisher den Vorschlag dahinter, und das Fenster blieb offen. Jetzt gilt Escape zuerst dem Fenster; der Maßstab-Vorschlag bleibt stehen.",
+      },
+      {
+        titel: "Nach dem Anlegen eines Geschosses ist gleich das Werkzeug „Ausschnitt“ gewählt",
+        text: "Legten Sie ein weiteres Geschoss an, zeigte die Ablauf-Leiste den Schritt „Plan-Ausschnitt“, gewählt blieb aber das bisherige Werkzeug, oft „Maßstab“. Jetzt wählt FlächenKlar gleich das Werkzeug „Ausschnitt“, und Sie ziehen das Rechteck um den Grundriss sofort auf. Haben Sie gerade eine Fläche angefangen, bleibt sie erhalten, und das Werkzeug wechselt nicht.",
+      },
+      {
+        titel: "Die Stammdaten-Datei gilt immer",
+        text: "Eine geladene Stammdaten-Datei gilt jetzt immer vor älteren Stammdaten-Eingaben im Browser. Eingaben, die noch nicht in der Datei stehen, zeigt ein Balken an. Ist der data-Ordner verknüpft (Edge oder Chrome), prüft FlächenKlar ihn vor dem Speichern und fragt nach, wenn die Datei darin inzwischen geändert wurde.",
+      },
+      {
+        titel: "Bescheidmaske zeigt Gemeinde und Unterschrift",
+        text: "Die Bescheidmaske zeigt, welche Gemeinde den Bescheid erlässt und wer unterschreibt. Sie weist auf fehlende Angaben und auf Abweichungen von den Stammdaten hin.",
+      },
+      {
+        titel: "Gemeinde wechseln",
+        text: "Wechseln Sie in einer Akte die Gemeinde, ziehen Satzung, Beitragssätze, Bank und Gericht mit. Sachbearbeiter, Kontaktangaben und Unterschrift wechseln, wenn sie noch dem Standard der bisherigen Gemeinde entsprechen. Eine von Hand eingetragene Zahlungsfrist sowie eine eigene Rechtsbehelfsbelehrung, Begründung oder ein eigener Säumnishinweis bleiben stehen; die Meldung nennt sie.",
+      },
+      {
+        titel: "Betrag in Worten",
+        text: "Den festgesetzten Betrag in Worten schreibt FlächenKlar jetzt selbst, auch bei getrennten Bescheiden je Bescheid. Statt des Textfelds gibt es ein Häkchen.",
+      },
+      {
+        titel: "Zahlungsfrist aus den Stammdaten",
+        text: "Hat der Bescheid noch keine Zahlungsfrist, kommt beim Zuordnen oder Wechseln der Gemeinde die Frist aus den Stammdaten hinein.",
+      },
+      {
+        titel: "Hinweis bei unpassendem Fälligkeitsdatum",
+        text: "Passt das eingetragene Fälligkeitsdatum nicht zur Zahlungsfrist, weist die Bescheidmaske darauf hin. Der Hinweis sperrt nichts.",
+      },
+      {
+        titel: "Sachbearbeiter schon beim Öffnen der Projektdaten",
+        text: "Leere Felder für Sachbearbeiter, Telefon und E-Mail füllt FlächenKlar jetzt schon beim Öffnen der Projektdaten und beim Wechsel der Gemeinde. Die Angaben kommen aus den Stammdaten; beim Sachbearbeiter geht der Name vor, der an diesem Arbeitsplatz zuletzt eingetragen war. Leeren Sie ein Feld, bleibt es beim Übernehmen leer; fehlt der Sachbearbeiter, weist die Bescheidmaske darauf hin. Eine Amtsbezeichnung, die ohne Namen in der Akte stand, geht nicht auf den neuen Sachbearbeiter über.",
+      },
+      {
+        titel: "Mit 1.7.0 gespeicherte Akten öffnen nur ab Version 1.7.0",
+        text: "Mit dieser Version gespeicherte Akten lassen sich mit älteren Programmversionen nicht mehr öffnen. Ältere Akten öffnet Version 1.7.0 wie gewohnt. Arbeiten mehrere Arbeitsplätze an denselben Akten, aktualisieren Sie bitte alle Arbeitsplätze.",
+      },
+    ],
+  },
+  {
     version: "1.6.0",
     datum: "12.11.2026",
     iso: "2026-11-12",
