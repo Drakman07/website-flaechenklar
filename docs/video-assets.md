@@ -163,6 +163,13 @@ in Tool v1.4 („Ausschnitt"/„Fläche" statt „Region"/„Polygon").
 > (Remote ist der Default, `--local` ist das Gegenteil). Mit dem Flag
 > bricht jeder Upload mit „Unknown argument: remote" ab.
 
+## KI-Film (2027-01-02, Seite /ki)
+
+`ki-film.mp4` (1080p, 17,6 MB) und `ki-film-m.mp4` (720p, 9,2 MB, bis 859 px Breite), 50 Sekunden mit Ton,
+eingebunden mit `?v=1` in `seite/ki.html`, Abschnitt `#film`. Standbild (`film-standbild.webp`) und Untertitel
+(`film.de.vtt`) liegen bei der Seite in `seite/assets/ki/`, deshalb braucht das `<video>` kein `crossorigin`.
+Quelle und Skripte: `FlaechenKlar-video-arbeit/2027-01-02-ki-video-probe-3/` neben dem Hauptordner.
+
 ## Echte URLs einsetzen (nach Video-Produktion)
 
 Sobald die Videos hochgeladen sind:
