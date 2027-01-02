@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>FlächenKlar · KI-Konturvorschlag, in Vorbereitung für 2027</title>
-<meta name="description" content="Statt jede Ecke von Hand zu setzen, prüfen Sie einen Vorschlag der KI. Es zählt erst, was Sie übernehmen. In Vorbereitung für 2027.">
+<title>FlächenKlar · KI-Konturvorschlag für die Außenkontur</title>
+<meta name="description" content="Statt jede Ecke von Hand zu setzen, prüfen Sie einen Vorschlag der KI. Es zählt erst, was Sie übernehmen. Ab sofort als Zusatzmodul, 50 Vorschläge kostenlos zur Probe.">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='6' fill='%230F2D5A'/><path d='M8 8h16v10h-7v6H8z' fill='none' stroke='%231EA596' stroke-width='2.4'/></svg>">
 <link rel="preload" href="fonts/archivo-latin-800-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="scrollcraft.css">
@@ -275,21 +275,23 @@
   .grenzen dd { color: var(--sc-ink-soft); max-width: 46ch; }
   .grenzen__satz { margin-top: 1.25rem; font-size: 1.125rem; font-weight: 600; line-height: 1.35; max-width: 26ch; }
 
-  /* -------------------------------------------------- Akt 5: Vormerken -- */
+  /* -------------------------------------------------- Akt 5: Erproben -- */
   .schluss {
     --sc-ink: #FFFFFF; --sc-ink-soft: #C3CFE2; color: var(--sc-ink);
     background: #0F2D5A;
     padding: calc(var(--bar-h) + 1rem) var(--sc-gutter) calc(var(--stat-h) + 1rem);
-    display: grid; grid-template-rows: 1fr auto; gap: 1.5rem;
+    min-height: 100svh; display: grid; grid-template-rows: 1fr auto; gap: 1.5rem;
   }
-  .schluss__haupt { align-self: center; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 24rem); gap: clamp(2rem, 6vw, 6rem); align-items: center; width: min(var(--sc-maxw), 100%); margin-inline: auto; }
+  .schluss__haupt { align-self: center; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 30rem); gap: clamp(2rem, 6vw, 6rem); align-items: center; width: min(var(--sc-maxw), 100%); margin-inline: auto; }
   .schluss__mitte { width: min(44rem, 100%); }
-  .spur svg { width: 100%; height: auto; overflow: visible; }
-  .spur path { fill: rgb(30 165 150 / 0.14); stroke: var(--sc-accent); stroke-width: 2; stroke-linejoin: round; vector-effect: non-scaling-stroke; stroke-dasharray: 8 6; }
-  .spur[data-da="1"] path { fill: rgb(30 165 150 / 0.34); stroke-dasharray: none; }
-  .spur[data-weg="1"] path { fill: none; stroke: rgb(255 255 255 / 0.3); }
-  .spur figcaption { margin-top: 1rem; display: grid; gap: 0.15rem; font-size: 0.875rem; color: var(--sc-ink-soft); }
-  .spur output { color: #fff; font-weight: 600; font-size: 1rem; }
+  .kosten table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+  .kosten :is(th, td) { padding: 0.7rem 0; border-bottom: 1px solid rgb(255 255 255 / 0.16); text-align: right; font-weight: 400; }
+  .kosten :is(th, td) + :is(th, td) { padding-left: 1rem; }
+  .kosten :is(th, td):first-child { text-align: left; }
+  .kosten thead th { font-size: 0.875rem; color: var(--sc-ink-soft); vertical-align: bottom; }
+  .kosten tbody th { white-space: nowrap; }
+  .kosten tbody td:nth-child(2) { font-weight: 700; }
+  .kosten p { margin-top: 1rem; font-size: 0.9375rem; line-height: 1.5; color: var(--sc-ink-soft); }
   .schluss h2 { font-family: var(--sc-font-display); font-weight: 800; font-size: var(--sc-t-3xl); line-height: 0.98; letter-spacing: -0.034em; }
   .schluss__satz { margin-top: 1rem; font-size: var(--sc-t-lg); line-height: 1.42; color: var(--sc-ink-soft); max-width: 36rem; }
   .merk { margin-top: 2rem; display: grid; grid-template-columns: 1fr auto; gap: 0.6rem; max-width: 36rem; }
@@ -329,7 +331,6 @@
     .grenzen dl > div { grid-template-columns: 1fr; gap: 0.25rem; }
     .merk { grid-template-columns: 1fr; }
     .schluss__haupt { grid-template-columns: minmax(0, 1fr); }
-    .spur { display: none; }
     .schluss h2 { font-size: var(--sc-t-2xl); }
   }
   @media (prefers-reduced-motion: reduce) {
@@ -350,8 +351,8 @@
     <li>KI-Konturvorschlag</li>
   </ol>
   <div class="titel__rechts">
-    <span class="marke-stand">In Vorbereitung für 2027</span>
-    <a class="kn kn--navy kn--klein" href="#vormerken">Vormerken</a>
+    <span class="marke-stand">Ab sofort verfügbar</span>
+    <a class="kn kn--navy kn--klein" href="#erproben">Kostenlos erproben</a>
   </div>
 </header>
 
@@ -360,7 +361,7 @@
     <li><a href="#vorschlag" aria-current="true">Vorschlag</a></li>
     <li><a href="#ausschnitt">Ausschnitt</a></li>
     <li><a href="#grenzen">Grenzen</a></li>
-    <li><a href="#vormerken">Vormerken</a></li>
+    <li><a href="#erproben">Erproben</a></li>
   </ol>
   <p class="status__wert">Summe EG <output class="mono" id="summe">0,00 m²</output></p>
 </nav>
@@ -434,17 +435,17 @@
           <li class="ueb" id="ueb"><i></i><span id="uebText">Noch keine Fläche.</span><output class="mono" id="uebWert"></output></li>
         </ol>
 
-        <p class="seite__notiz">Vorschau. Der Ablauf ist am Beispielplan nachgestellt, mit der Kontur aus dem Beispielprojekt.</p>
+        <p class="seite__notiz">Beispiel. Der Ablauf ist am Beispielplan nachgestellt, mit der Kontur aus dem Beispielprojekt.</p>
       </aside>
 
       <div class="schleier" id="schleier"></div>
       <div class="fenster" id="fenster">
-        <p class="fenster__stand">Zusatzmodul · in Vorbereitung für 2027</p>
+        <p class="fenster__stand">Zusatzmodul · ab Version 1.7.0</p>
         <h1>Die KI zeichnet vor. <em>Sie prüfen.</em></h1>
         <p class="fenster__satz">Statt jede Ecke von Hand zu setzen, prüfen Sie einen Vorschlag: Die KI zieht die Außenkontur nach und liest zu jeder Kante das Plan-Maß mit. Die Fläche rechnet FlächenKlar. Es zählt erst, was Sie übernehmen.</p>
         <div class="fenster__taten">
           <button class="kn kn--teal" type="button" id="knAblauf">Ablauf ansehen</button>
-          <a class="kn" href="#vormerken">Vormerken</a>
+          <a class="kn" href="#erproben">Kostenlos erproben</a>
         </div>
       </div>
 
@@ -491,27 +492,40 @@
     </div>
   </section>
 
-  <!-- 4 · VORMERKEN: pin. Ein echtes Eingabefeld als Schluss. -->
-  <section id="vormerken" data-sc-act="pin" data-sc-span="1.25">
-    <div data-sc-stage class="schluss">
+  <!-- 4 · ERPROBEN: flow (Preise und Bedingungen brauchen mehr als eine Bildschirmhöhe). Ein echtes Eingabefeld als Schluss.
+       Preise und Probe von Hand aus akquise-skill-source/scripts/build_mail.py (KI_PREISSTUFEN_BRUTTO, KI_PROBE):
+       bei einer Preisänderung hier mitziehen. Höhe des Kontingents und Paketpreis stehen bewusst nur im Angebot. -->
+  <section id="erproben" data-sc-act="flow">
+    <a id="vormerken"></a>
+    <div class="schluss">
       <div class="schluss__haupt">
       <div class="schluss__mitte">
-        <h2>Vormerken.</h2>
-        <p class="schluss__satz">Der KI-Konturvorschlag kommt als Zusatzmodul, freigeschaltet je Gemeinde. Ohne das Modul bleibt Ihr FlächenKlar, wie es ist. Sie bekommen eine Nachricht mit den Bedingungen, sobald er zu haben ist. Sonst nichts.</p>
+        <h2>Erst erproben, dann entscheiden.</h2>
+        <p class="schluss__satz">50 Vorschläge in drei Monaten, kostenlos. Die Probe endet von selbst und geht nicht in ein Abo über.</p>
         <form class="merk" id="merk">
           <label for="gemeinde">Ihre Gemeinde oder Verwaltungsgemeinschaft</label>
           <input id="gemeinde" name="gemeinde" type="text" autocomplete="organization" required>
-          <button class="kn kn--hell" type="submit">Vormerken</button>
-          <p class="merk__klein">Öffnet Ihr Mailprogramm mit einer fertigen Nachricht an <a href="mailto:info@flaechenklar.de?subject=Vormerken%20KI-Konturvorschlag">info@flaechenklar.de</a>. Diese Seite speichert nichts.</p>
+          <button class="kn kn--hell" type="submit">Kostenlos erproben</button>
+          <p class="merk__klein">Öffnet Ihr Mailprogramm mit einer fertigen Nachricht an <a href="mailto:info@flaechenklar.de?subject=KI-Konturvorschlag%20erproben">info@flaechenklar.de</a>. Diese Seite speichert nichts.</p>
         </form>
       </div>
-      <figure class="spur">
-        <svg id="spur" viewBox="0 0 10 10" aria-hidden="true"><path id="spurPfad"/></svg>
-        <figcaption><span>Ihr Stand auf dieser Seite</span><output id="spurText">Vorschlag, noch nicht übernommen.</output></figcaption>
-      </figure>
+      <div class="kosten">
+        <table>
+          <thead><tr><th scope="col">Einwohner</th><th scope="col">Preis je Kalenderjahr</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">bis 3.000</th><td>125 €</td></tr>
+            <tr><th scope="row">3.000 bis 8.000</th><td>250 €</td></tr>
+            <tr><th scope="row">8.000 bis 15.000</th><td>450 €</td></tr>
+            <tr><th scope="row">15.000 bis 30.000</th><td>750 €</td></tr>
+            <tr><th scope="row">über 30.000</th><td>auf Anfrage</td></tr>
+          </tbody>
+        </table>
+        <p>Endpreise einschließlich 19&nbsp;% USt. Im ersten Jahr anteilig ab dem Bestellmonat. Ein Jahreskontingent an Vorschlägen ist enthalten, bemessen nach der Einwohnerzahl. Die genaue Zahl steht in Ihrem Angebot.</p>
+        <p>Voraussetzung ist eine FlächenKlar-Lizenz mit laufender Pflege. Vor der Probe unterschreiben beide Seiten eine Vereinbarung, der Vertrag zur Auftragsverarbeitung ist enthalten. Der Plan-Ausschnitt wird auch in den USA verarbeitet. Ohne das Modul bleibt Ihr FlächenKlar, wie es ist.</p>
+      </div>
       </div>
       <footer class="fuss">
-        <p>Vorschau. Der Ablauf oben ist am Beispielplan nachgestellt.</p>
+        <p>Beispiel. Der Ablauf oben ist am Beispielplan nachgestellt.</p>
         <ul>
           <li><a href="impressum.html">Impressum</a></li>
           <li><a href="datenschutz.html">Datenschutz</a></li>
@@ -895,17 +909,6 @@
       });
     }
 
-    // Spur im Schluss: was der Besucher oben hinterlassen hat
-    var xs = punkte.map(function (q) { return q[0]; }), ys = punkte.map(function (q) { return q[1]; });
-    var x0 = Math.min.apply(null, xs), y0 = Math.min.apply(null, ys);
-    $('spur').setAttribute('viewBox', [x0, y0, Math.max.apply(null, xs) - x0, Math.max.apply(null, ys) - y0].join(' '));
-    $('spurPfad').setAttribute('d', pfad(punkte));
-    var spur = $('spur').parentNode;
-    spur.setAttribute('data-da', drin ? '1' : '0'); spur.setAttribute('data-weg', verworfen ? '1' : '0');
-    $('spurText').textContent = (verworfen ? 'Vorschlag verworfen. Zeichnen von Hand geht immer.'
-      : drin ? '„' + NAME + '“, ' + zahl(A, 2) + ' m², übernommen.'
-      : 'Vorschlag, ' + zahl(A, 2) + ' m², noch nicht übernommen.')
-      + (carports.length ? ' Dazu ' + (carports.length === 1 ? 'ein Carport' : carports.length + ' Carports') + ', ' + zahl(summeC, 2) + ' m².' : '');
   }
 
   /* ---- Knöpfe der Karte: echte Zustände, kein Film ---- */
@@ -976,8 +979,8 @@
   $('merk').addEventListener('submit', function (ev) {
     ev.preventDefault();
     var g = $('gemeinde').value.trim();
-    var betreff = 'Vormerken KI-Konturvorschlag' + (g ? ' · ' + g : '');
-    var inhalt = 'Bitte merken Sie uns für den KI-Konturvorschlag vor.\n\nGemeinde oder Verwaltungsgemeinschaft: ' + g + '\nAnsprechperson: \n';
+    var betreff = 'KI-Konturvorschlag erproben' + (g ? ' · ' + g : '');
+    var inhalt = 'Guten Tag Herr Geitner,\n\nwir möchten den KI-Konturvorschlag kostenlos erproben. Bitte senden Sie uns die Vereinbarung zum KI-Modul und den Datenschutz-Steckbrief KI.\n\nGemeinde: ' + g + '\n';
     location.href = 'mailto:info@flaechenklar.de?subject=' + encodeURIComponent(betreff) + '&body=' + encodeURIComponent(inhalt);
   });
 })();

@@ -148,7 +148,7 @@
         <p>FlächenKlar ist Software für bayerische Bauämter: Plan-PDF öffnen, Ecken abklicken, und die Geschossfläche für den Herstellungsbeitrag steht. Gemessen wird auf Ihrem Rechner, ohne Installation.</p>
         <div class="aktionen">
           <a class="knopf" href="demo.html">Kostenlose Demo anfragen</a>
-          <a class="knopf knopf--leise" href="#s2">Neu 2027: KI-Konturvorschlag</a>
+          <a class="knopf knopf--leise" href="#s2">Neu: KI-Konturvorschlag</a>
         </div>
       </div>
     </div>
@@ -170,7 +170,7 @@
     </div>
   </section>
 
-  <!-- Station 2 (Runde 9): KI-Konturvorschlag als eigene Station. Wortlaut wie /ki, kein Preis, kein Monat, kein Anbieter -->
+  <!-- Station 2 (Runde 9): KI-Konturvorschlag als eigene Station. Wortlaut wie /ki; Preise und Bedingungen stehen nur dort, kein Anbietername -->
   <section class="station station--rechts station--ki" data-n="2" id="s2">
     <div class="runde" data-von="2.0" data-bis="3.0">
       <p class="runde__schild">Heute</p>
@@ -180,14 +180,14 @@
     </div>
     <div class="fenster" data-ein="0.14">
       <div class="text ki">
-        <p class="ki__marke"><b>KI-Konturvorschlag</b> · Zusatzmodul, in Vorbereitung für 2027</p>
+        <p class="ki__marke"><b>KI-Konturvorschlag</b> · Zusatzmodul, ab sofort verfügbar</p>
         <h2>Die KI zeichnet vor. <span>Sie prüfen.</span></h2>
         <ol class="ki__schritte">
           <li><b>Ausschnitt ziehen</b><span>Um genau einen Grundriss. Gesendet wird nur dieser Ausschnitt.</span></li>
           <li><b>Vorschlag prüfen</b><span>Die KI liefert die Eckpunkte und liest zu jeder Kante das Plan-Maß mit. Unsichere Ecken sind markiert.</span></li>
           <li><b>Übernehmen</b><span>Die Fläche rechnet FlächenKlar aus Ihrem Maßstab. Es zählt erst, was Sie übernehmen.</span></li>
         </ol>
-        <p class="klein">Ablauf am fiktiven Beispielplan nachgestellt. <a class="ki__weg" href="ki.html">Ablauf ansehen und vormerken</a></p>
+        <p class="klein">Ablauf am fiktiven Beispielplan nachgestellt. <a class="ki__weg" href="ki.html">Ablauf und Preise ansehen</a></p>
       </div>
     </div>
   </section>
@@ -246,7 +246,7 @@
       <div class="text">
         <h2>Gemessen wird auf Ihrem Rechner.</h2>
         <p>Kein Account. Kein Tracking. Start per Doppelklick, lokal oder vom Netzlaufwerk, ohne Admin-Rechte. Die Projektdatei bleibt bei Ihnen.</p>
-        <p class="klein">Ohne KI-Zusatzmodul nur zwei passive Abrufe öffentlicher Dateien, ohne Projektdaten, ohne Dauerverbindung. Mit dem Modul geht auf Anforderung ein Plan-Ausschnitt an den KI-Dienst, sonst nichts.</p>
+        <p class="klein">Ohne KI-Zusatzmodul nur zwei passive Abrufe öffentlicher Dateien, ohne Projektdaten, ohne Dauerverbindung. Mit dem Modul geht auf Anforderung ein Plan-Ausschnitt an den KI-Dienst, ohne Projektdaten und ohne Dateinamen.</p>
       </div>
     </div>
   </section>
@@ -334,7 +334,7 @@
     <table class="pruefbogen">
       <tr><th scope="row">Muss etwas installiert werden?</th><td class="kurz">Nein</td><td>Start per Doppelklick, lokal oder vom Netzlaufwerk. Ohne Admin-Rechte, ohne Server-Komponente.</td></tr>
       <tr><th scope="row">Läuft es auf unseren Rechnern?</th><td class="kurz">Ja</td><td>Aktuelle Versionen von Microsoft Edge, Google Chrome und Mozilla Firefox, unter Windows, macOS und Linux. Internet Explorer wird nicht unterstützt.</td></tr>
-      <tr><th scope="row">Gehen Bauantragsdaten ins Netz?</th><td class="kurz">Ohne KI: Nein</td><td>Ohne KI-Zusatzmodul keine Cloud-Aufrufe, keine Cookies, kein Tracking. Mit dem Modul geht auf Anforderung nur der Plan-Ausschnitt an den KI-Dienst. Vor dem ersten Senden zeigt ein Fenster genau dieses Bild. Der Dienst speichert keine Bilder.</td></tr>
+      <tr><th scope="row">Gehen Bauantragsdaten ins Netz?</th><td class="kurz">Ohne KI: Nein</td><td>Ohne KI-Zusatzmodul keine Cloud-Aufrufe, keine Cookies, kein Tracking. Mit dem Modul geht auf Anforderung nur der Plan-Ausschnitt an den KI-Dienst. Vor dem ersten Senden zeigt ein Fenster genau dieses Bild. Der KI-Dienst selbst speichert keine Bilder. Beim Modellanbieter werden sie bis zu 30 Tage aufbewahrt, die Verarbeitung findet auch in den USA statt.</td></tr>
       <tr><th scope="row">Welche Verbindungen baut es auf?</th><td class="kurz">Zwei Abrufe</td><td>Je ein kurzer Abruf öffentlicher statischer Dateien, ohne Projektdaten, keine Dauerverbindung: die Update-Prüfung bei jedem Start über die Startdatei und auf Klick im Menü Hilfe, der Lizenz-Hash beim Start. Mit dem KI-Zusatzmodul dazu die Anfrage an den KI-Dienst, nur wenn Sie einen Vorschlag anfordern.</td></tr>
       <tr><th scope="row">Was steht in der Freischaltliste?</th><td class="kurz">Nur Hashes</td><td>SHA256-Hashes der Kunden-IDs, keine Namen und keine Projektdaten.</td></tr>
       <tr><th scope="row">Wo liegen die Projekte?</th><td class="kurz">Bei Ihnen</td><td>Als .gfproj-Datei, dort, wo Sie entscheiden: Aktenlaufwerk, Netzlaufwerk, lokaler Ordner.</td></tr>
